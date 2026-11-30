@@ -2,6 +2,15 @@ import { Resend } from 'resend';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
+// Escape user input before interpolating it into the notification email HTML
+const escapeHtml = (value) =>
+  String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
 export default async function handler(req, res) {
   // Only allow POST
   if (req.method !== 'POST') {
@@ -11,32 +20,32 @@ export default async function handler(req, res) {
   try {
     const { company, name, email, siteUrl, message } = req.body;
 
-    // Validate required fields
-    if (!company || !name || !email || !siteUrl || !message) {
+    // Validate required fields (website URL is optional on the form)
+    if (!company || !name || !email || !message) {
       return res.status(400).json({ error: 'Missing required fields' });
     }
 
     const emailHtml = `
-      <h2>New Quote Request</h2>
-      <p><strong>Company:</strong> ${company}</p>
-      <p><strong>Name:</strong> ${name}</p>
-      <p><strong>Email:</strong> ${email}</p>
-      <p><strong>Website:</strong> <a href="${siteUrl}">${siteUrl}</a></p>
-      <p><strong>Problem Description:</strong></p>
-      <p>${message.replace(/\n/g, '<br>')}</p>
+      <h2>New Project Inquiry</h2>
+      <p><strong>Company:</strong> ${escapeHtml(company)}</p>
+      <p><strong>Name:</strong> ${escapeHtml(name)}</p>
+      <p><strong>Email:</strong> ${escapeHtml(email)}</p>
+      <p><strong>Website:</strong> ${siteUrl ? `<a href="${escapeHtml(siteUrl)}">${escapeHtml(siteUrl)}</a>` : 'Not provided'}</p>
+      <p><strong>What they're working on:</strong></p>
+      <p>${escapeHtml(message).replace(/\n/g, '<br>')}</p>
       <hr>
       <p><em>Submitted via precisionfrontend.com</em></p>
     `;
 
     const emailText = `
-New Quote Request
+New Project Inquiry
 
 Company: ${company}
 Name: ${name}
 Email: ${email}
-Website: ${siteUrl}
+Website: ${siteUrl || 'Not provided'}
 
-Problem Description:
+What they're working on:
 ${message}
 
 ---
@@ -48,7 +57,7 @@ Submitted via precisionfrontend.com
       from: 'Precision Frontend <noreply@precisionfrontend.com>',
       to: ['kyle.langford@gmail.com'],
       replyTo: email,
-      subject: `[Quote Request] ${company}`,
+      subject: `[Project Inquiry] ${company}`,
       html: emailHtml,
       text: emailText,
     });
