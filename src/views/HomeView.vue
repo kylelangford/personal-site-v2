@@ -2,13 +2,9 @@
 import { onMounted, onUnmounted, ref, reactive, computed } from 'vue'
 import Icon from '../components/Icon.vue'
 
-const year = new Date().getFullYear()
-
 let observer = null
 const scrollY = ref(0)
 const activeSection = ref('intro')
-const hasSnappedToHero = ref(false)
-let isSnapping = false
 
 // Intro animation state
 const introComplete = ref(false)
@@ -21,9 +17,10 @@ let processObserver = null
 // Sections for navigation
 const sections = [
   { id: 'intro', label: 'Top' },
-  { id: 'tools', label: 'Tools' },
+  { id: 'capabilities', label: 'Capabilities' },
   { id: 'work', label: 'Work' },
-  { id: 'pricing', label: 'Pricing' },
+  { id: 'approach', label: 'Approach' },
+  { id: 'about', label: 'About' },
   { id: 'contact', label: 'Contact' }
 ]
 
@@ -35,6 +32,10 @@ const introOpacity = computed(() => {
   if (scrollY.value >= fadeEnd) return 0
   return 1 - (scrollY.value - fadeStart) / (fadeEnd - fadeStart)
 })
+
+// Once the intro has faded out, take it out of the click/tab order so the
+// invisible fixed layer can't intercept pointer events or keyboard focus
+const introHidden = computed(() => introOpacity.value < 0.05)
 
 const introTranslateY = computed(() => {
   const moveStart = 0
@@ -65,25 +66,6 @@ const geoOpacity4 = computed(() => Math.min(1, scrollY.value / 800))  // farthes
 // Scroll handler
 function handleScroll() {
   scrollY.value = window.scrollY
-
-  const snapThreshold = 100
-  const heroSnapPoint = window.innerHeight - (window.innerHeight * 0.25)
-
-  if (!hasSnappedToHero.value && !isSnapping && scrollY.value > snapThreshold && scrollY.value < window.innerHeight * 0.5) {
-    isSnapping = true
-    hasSnappedToHero.value = true
-    window.scrollTo({
-      top: heroSnapPoint,
-      behavior: 'smooth'
-    })
-    setTimeout(() => {
-      isSnapping = false
-    }, 500)
-  }
-
-  if (scrollY.value < 20) {
-    hasSnappedToHero.value = false
-  }
 
   // Update active section
   const sectionElements = sections.map(s => document.getElementById(s.id)).filter(Boolean)
@@ -144,7 +126,7 @@ async function submitForm() {
     })
   } catch (err) {
     formStatus.value = 'error'
-    formError.value = 'Something went wrong. Please email us directly.'
+    formError.value = 'Something went wrong. Please email business@precisionfrontend.com directly.'
   }
 }
 
@@ -163,24 +145,12 @@ onMounted(() => {
   window.addEventListener('scroll', handleScroll, { passive: true })
   handleScroll()
 
-  const hasSeenIntro = sessionStorage.getItem('hasSeenIntro')
-
   if (prefersReducedMotion) {
     introComplete.value = true
   } else {
     setTimeout(() => {
       introComplete.value = true
     }, 100)
-
-    if (!hasSeenIntro) {
-      sessionStorage.setItem('hasSeenIntro', 'true')
-      setTimeout(() => {
-        window.scrollTo({
-          top: window.innerHeight,
-          behavior: 'smooth'
-        })
-      }, 3000)
-    }
   }
 
   // Process cards active state observer (mobile)
@@ -236,6 +206,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  document.body.classList.remove('scrolled-past-intro')
   if (observer) {
     observer.disconnect()
     observer = null
@@ -246,107 +217,158 @@ onUnmounted(() => {
   }
 })
 
-// Tool types
-const toolTypes = [
-  { name: 'Savings Calculators', description: '"How much could you save?" with real-time results' },
-  { name: 'Product Configurators', description: 'Build-your-own with pricing and specs' },
-  { name: 'Eligibility Checkers', description: '"Do I qualify?" with conditional logic' },
-  { name: 'Quote Builders', description: 'Multi-step forms that calculate and capture' },
-  { name: 'ROI Estimators', description: 'Input assumptions, get projections' },
-  { name: 'Data Tables', description: 'Filterable, sortable, embeddable datasets' }
+// Capability areas. 01 is the established core and gets the most weight;
+// items marked `emerging` are framed as developing capabilities, not a track record.
+const primaryCapability = {
+  number: '01',
+  title: 'Engineering & Architecture',
+  summary: 'Scalable digital foundations built for performance, complexity, and longevity.',
+  detail: 'The core of the practice. Fifteen years of frontend architecture on enterprise CMS platforms, most of it in Drupal, alongside WordPress and Adobe AEM. Work ranges from component systems shared across dozens of sites to migrations off platforms that have reached end of life.',
+  items: [
+    { label: 'Frontend architecture' },
+    { label: 'Design systems and component libraries' },
+    { label: 'Enterprise CMS development: Drupal, WordPress, Adobe AEM' },
+    { label: 'Headless and composable architectures' },
+    { label: 'Platform modernization and migrations' },
+    { label: 'Performance and accessibility' },
+    { label: 'Multi-site and white-label architectures' }
+  ]
+}
+
+const capabilities = [
+  {
+    number: '02',
+    title: 'Digital Experiences',
+    summary: 'Distinctive digital experiences at the intersection of design and technology.',
+    items: [
+      { label: 'Marketing websites' },
+      { label: 'Interactive experiences and creative development' },
+      { label: 'Motion and animation' },
+      { label: 'Digital brand implementation' },
+      { label: 'Data visualization' },
+      { label: 'Generative media and immersive experiences', emerging: true }
+    ]
+  },
+  {
+    number: '03',
+    title: 'Digital Products & Tools',
+    summary: 'Purpose-built software that solves specific business problems.',
+    items: [
+      { label: 'Custom web applications' },
+      { label: 'Interactive calculators and configurators' },
+      { label: 'Dashboards and internal tools' },
+      { label: 'Client portals' },
+      { label: 'Prototypes and MVPs' },
+      { label: 'AI-enabled applications and workflow automation', emerging: true }
+    ]
+  },
+  {
+    number: '04',
+    title: 'Technical Advisory',
+    summary: 'Experienced technical guidance for complex digital challenges.',
+    items: [
+      { label: 'Architecture assessments and technical audits' },
+      { label: 'Technology strategy and platform selection' },
+      { label: 'Modernization planning' },
+      { label: 'Fractional technical leadership' },
+      { label: 'Agency and engineering-team partnerships' }
+    ]
+  }
 ]
 
-// What ships with every tool
-const included = [
-  { title: 'Event Tracking', description: 'GA4 events wired in. Every step, every conversion, every drop-off.' },
-  { title: 'Embed-Ready', description: 'Script tag or component that drops into your existing site' },
-  { title: 'Mobile-First', description: 'Responsive by default, tested across devices' },
-  { title: 'Accessible', description: 'WCAG-compliant, keyboard-navigable' }
-]
-
-// Add-ons
-const addOns = [
-  { title: 'Admin Interface', description: 'Your team manages pricing, rules, and content without touching code' },
-  { title: 'Platform Integration', description: 'Connects to your CRM, email platform, or backend API' },
-  { title: 'Data Pipeline', description: 'Complex source data transformed into optimized JSON' }
-]
-
-// Featured projects
+// Selected work. All of it predates Precision Frontend, so each project states
+// where it was delivered and Kyle's role. Facts match kylelangford.com case studies.
 const projects = [
   {
-    title: 'Demand Response Calculator',
-    client: 'Energy Company',
+    title: 'Demand Response Earnings Calculator',
+    client: 'Energy company',
+    deliveredAt: 'Delivered at Brunello, Inc.',
+    role: 'UX Development & Data Architecture',
     tech: 'Vue, Python, Adobe AEM',
-    description: 'Savings calculator helping commercial customers estimate earnings from demand response programs across the US and Canada.',
-    challenge: '400,000 location records stored as AEM Content Fragments',
-    solution: 'Consolidated into 130 JSON shards loaded on-demand',
-    result: 'Sub-second lookups, deployment reduced from GB to 1.5 MB',
-    features: ['Multi-step form with validation', 'Location-based matching', 'Python data pipeline', 'Enterprise CMS integration'],
+    description: 'A savings calculator that helps commercial customers estimate their earnings from demand response programs across the US and Canada.',
+    challenge: 'About 400,000 ZIP and postal code records stored as individual AEM Content Fragments.',
+    solution: 'A Python pipeline that consolidates the records into roughly 130 JSON shards, loaded on demand and packaged for AEM.',
+    result: 'The deployment package went from several gigabytes to roughly 1.5 MB.',
+    features: ['Multi-step form with validation', 'Location-based program matching', 'Python data pipeline', 'Enterprise CMS integration'],
     image: '/images/work/demand-response-calculator.webp',
     imageAlt: 'Demand Response Earnings Calculator: zip code, industry, and load curtailment slider steps'
   },
   {
-    title: 'Email Campaign Builder',
+    title: 'Healthcare Microsite & Theming Platform',
+    client: 'Linkwell Health',
+    deliveredAt: 'Delivered at Brunello, Inc.',
+    role: 'Theme Architecture & UX Development',
+    tech: 'Drupal, React',
+    description: 'A shared Drupal theming layer that runs approximately 10–20 healthcare microsites from a common foundation, with React components for custom projects and integrations with APIs and structured feeds.',
+    features: ['Shared theming layer', 'Multi-site architecture', 'React components', 'API and feed integrations'],
+    quote: {
+      text: 'Kyle was a thoughtful and reliable partner who understood both the technical and operational constraints of enterprise delivery.',
+      attribution: 'Jed H., Engineering Director'
+    }
+  },
+  {
+    title: 'Alumni Magazine Redesign',
+    client: 'Princeton Alumni Weekly',
+    deliveredAt: 'Delivered at Brunello, Inc.',
+    role: 'UX Lead',
+    tech: 'Drupal, component system',
+    description: 'A responsive redesign planned as a component system from the start, then built in Drupal.',
+    result: '41 pages built from approximately 30 core components and about 100 documented variations.',
+    features: ['Wireframing', 'Responsive design', 'Documented component system', 'Drupal build']
+  },
+  {
+    title: 'Component-Based Email Builder',
     client: 'Drizly',
+    deliveredAt: 'Freelance, via Raskyl, LLC, with a design partner',
+    role: 'Application Design & Development',
     tech: 'AngularJS',
-    description: 'Admin interface allowing marketing to build email campaigns from pre-approved components without developer involvement.',
-    challenge: 'High-volume campaigns expensive to produce',
-    solution: 'Drag-and-drop builder with component library',
-    result: 'Marketing self-serve, consistent output, faster production',
-    features: ['Drag-and-drop components', 'Real-time preview', 'HTML export', 'Litmus testing integration'],
+    description: 'A custom application that lets the marketing team assemble email campaigns from pre-approved components, without developer involvement.',
+    challenge: 'Producing high-volume campaigns took developer time on every send.',
+    solution: 'The visual system translated into reusable, production-ready email components inside a custom builder.',
+    result: 'Marketing builds campaigns from roughly a dozen reusable templates and components.',
+    features: ['Drag-and-drop components', 'Real-time preview', 'Production-ready HTML export', 'Litmus testing integration'],
     image: '/images/work/drizly-email-builder.webp',
     imageAlt: 'Drizly email builder: project list, live email preview, and block editor fields'
   }
 ]
 
-// Pricing cards - both expand together
-const cardsExpanded = ref(false)
-
-function toggleCards() {
-  cardsExpanded.value = !cardsExpanded.value
-}
-
-const plans = [
-  {
-    id: 'build',
-    badge: 'Fixed Price',
-    badgeClass: 'badge-free',
-    meta: 'Quote within 48 hours',
-    title: 'Tool Build',
-    description: 'Calculators, configurators, and quote builders. Embedded in your site with tracking included.',
-    highlights: ['Fixed-price quote', '50% down, 50% on completion', 'No obligation'],
-    tiersHeading: 'Tool Pricing',
-    tiers: [
-      { name: 'Standard', price: '$8,000', description: 'Tool, GA4 tracking, embed script' },
-      { name: 'With Admin', price: '$15,000', description: '+ Admin interface so your team updates data without deploys' },
-      { name: 'Full Integration', price: '$25,000', description: '+ CRM/API connection and data pipeline' }
-    ],
-    cta: 'Get a Quote'
-  },
-  {
-    id: 'support',
-    badge: 'Monthly',
-    badgeClass: 'badge-paid',
-    meta: 'After launch',
-    title: 'Ongoing Support',
-    description: 'Keep your tools accurate and add new ones. Dedicated senior capacity for your marketing team.',
-    highlights: ['Priority response', 'Direct Slack access', 'Unused hours roll over'],
-    tiersHeading: 'Support Options',
-    tiers: [
-      { name: 'Maintain', hours: '~10 hrs/mo', price: '$2,500/mo', description: 'Data updates, bug fixes, small changes' },
-      { name: 'Grow', hours: '~20 hrs/mo', price: '$4,500/mo', description: 'New tool variations, A/B tests, tracking reviews' },
-      { name: 'Scale', hours: '~30 hrs/mo', price: '$6,000/mo', description: 'New tools, priority everything' }
-    ],
-    cta: 'Discuss Support'
-  }
+// Approach principles
+const principles = [
+  { step: '01', title: 'Understand the system first', description: 'Every engagement starts with how things work today: the platform, the content, the team, and the constraints, before anything is proposed.' },
+  { step: '02', title: 'Design and engineering together', description: 'Design intent and technical reality are handled in the same conversation, so decisions hold up when the work is built.' },
+  { step: '03', title: 'Built to be maintained', description: 'Clear component boundaries, documented decisions, and code the next developer can work in. The work has to outlast the handoff.' },
+  { step: '04', title: 'Performance and accessibility by default', description: 'Speed, semantic markup, and accessible interaction are part of the build, not a line item added at the end.' }
 ]
 
-// Process steps
-const processSteps = [
-  { step: '01', title: 'Describe Your Tool', description: 'What should it calculate? What decisions does it help with? What data drives it?' },
-  { step: '02', title: 'We Scope & Quote', description: 'Fixed price, clear deliverables. You know the cost before we start.' },
-  { step: '03', title: 'We Build', description: 'Vue SPA or embeddable widget. Regular check-ins, no surprises.' },
-  { step: '04', title: 'You Launch', description: 'Embed script, CMS integration, or standalone. Events firing from day one.' }
+// Engagement types (no pricing; commercial terms are still an open decision)
+const engagements = [
+  { title: 'Project builds', description: 'Scoped engagements for a platform, a migration, a component system, or a custom tool, delivered end to end.' },
+  { title: 'Agency partnerships', description: 'Senior engineering capacity for creative and digital agencies, working alongside your team on client projects.' },
+  { title: 'Technical advisory', description: 'Assessments, platform decisions, and modernization plans before you commit budget to a direction.' }
+]
+
+// Testimonials (from kylelangford.com; about Kyle's work at prior firms)
+const testimonials = [
+  {
+    text: 'Kyle was a thoughtful and reliable partner who understood both the technical and operational constraints of enterprise delivery.',
+    name: 'Jed H.',
+    title: 'Engineering Director'
+  },
+  {
+    text: "Kyle's depth of experience across various disciplines of design make him a powerful leader and well rounded professional.",
+    name: 'Joseph H.',
+    title: 'Senior Frontend Developer'
+  },
+  {
+    text: 'Kyle is an excellent designer who brought creative ideas to bear on our projects.',
+    name: 'Tom W.',
+    title: 'Design Principal'
+  },
+  {
+    text: 'Kyle was great to work with. He took ideas from the marketing team and made them come to life.',
+    name: 'Michelle O.',
+    title: 'Marketing Manager'
+  }
 ]
 </script>
 
@@ -375,26 +397,31 @@ const processSteps = [
     ></div>
   </div>
 
-  <!-- INTRO -->
+  <!-- HERO (fixed intro screen; fades as you scroll) -->
   <section
     id="intro"
     class="intro-screen"
+    aria-labelledby="hero-heading"
+    :inert="introHidden || undefined"
     :style="{
       opacity: introOpacity,
       transform: `translateY(${introTranslateY}px)`
     }"
   >
-    <div class="intro-content" :class="{ 'intro-visible': introComplete }">
-      <h1 class="intro-headline font-display">
-        Interactive Tools<br />
-        <span class="text-orange">That Convert</span>
+    <div class="intro-content" :class="{ 'intro-visible': introComplete && !introHidden }">
+      <p class="intro-eyebrow">Independent Digital Engineering Practice</p>
+      <h1 id="hero-heading" class="intro-headline font-display">
+        Engineering <span class="text-orange">with intention.</span>
       </h1>
       <p class="intro-subline text-slate">
-        Calculators, configurators, quote builders, eligibility forms.<br />
-        Embedded in your site with tracking included.
+        Frontend architecture, design systems, enterprise CMS platforms, and custom web tools.
+        Fifteen years of building on Drupal, WordPress, and Adobe AEM, with direct access to the engineer doing the work.
       </p>
-      <div class="intro-scroll-hint mt-8">
-        <a href="#work" class="text-orange text-sm font-medium hover:underline">See the work</a>
+      <div class="intro-actions">
+        <a href="#contact" class="btn-primary">Discuss a project</a>
+        <a href="#capabilities" class="btn-ghost">See capabilities</a>
+      </div>
+      <div class="intro-scroll-hint mt-10" aria-hidden="true">
         <Icon name="arrow-down" size="20" class="intro-arrow" />
       </div>
     </div>
@@ -418,106 +445,93 @@ const processSteps = [
     </button>
   </nav>
 
-  <!-- HERO -->
-  <section class="bg-ink hero-glow-container" aria-labelledby="hero-heading">
+  <!-- INTRODUCTION -->
+  <section class="bg-ink hero-glow-container" aria-labelledby="introduction-heading">
     <div class="glow-orb glow-orb-1" aria-hidden="true"></div>
     <div class="glow-orb glow-orb-2" aria-hidden="true"></div>
 
     <div class="container py-24 md:py-32 relative z-10">
       <div class="hero-content">
-        <h1 id="hero-heading" class="heading-hero">
-          Interactive Tools That Convert
-        </h1>
+        <h2 id="introduction-heading" class="heading-hero">
+          At the intersection of design and engineering.
+        </h2>
         <p class="content-spacing text-lead lead-content">
-          Custom calculators, configurators, and data-driven widgets. Built with Vue, embedded in your platform, with tracking and admin included.
+          Complex digital work tends to break down at the seams: between design and code, between a CMS and the people who run it, between launch and year three.
         </p>
-        <div class="actions-spacing">
-          <a href="#work" class="btn-ghost">See Examples</a>
-          <a href="#pricing" class="btn-primary">View Pricing</a>
-        </div>
-        <p class="mt-6 text-sm text-slate">For marketing teams that need more than a contact form.</p>
+        <p class="content-spacing text-body lead-content">
+          Precision Frontend works in those seams. The practice brings design sensibility, engineering depth, and systems thinking to a single point of contact, and builds digital products that stay fast, accessible, and maintainable after handoff.
+        </p>
       </div>
     </div>
   </section>
 
-  <!-- WHAT WE BUILD -->
-  <section id="tools" class="bg-ink" aria-labelledby="tools-heading">
+  <!-- CAPABILITIES -->
+  <section id="capabilities" class="bg-ink" aria-labelledby="capabilities-heading">
     <div class="container section-padding">
       <div class="max-w-3xl">
-        <h2 id="tools-heading" class="heading-section" data-animate="fade-up">
-          What We Build
+        <h2 id="capabilities-heading" class="heading-section" data-animate="fade-up">
+          Capabilities
         </h2>
         <p class="content-spacing text-lead" data-animate="fade-up" data-delay="100">
-          Tools that help your customers make decisions and capture the conversion.
+          Four areas of practice, anchored in established engineering expertise.
         </p>
       </div>
 
-      <div class="mt-8 grid md:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div
-          v-for="(tool, index) in toolTypes"
-          :key="tool.name"
-          class="p-5 rounded-lg gradient-border"
-          data-animate="fade-up"
-          :data-delay="100 + (index * 50)"
-        >
-          <h3 class="text-offwhite font-semibold mb-2">{{ tool.name }}</h3>
-          <p class="text-slate text-sm">{{ tool.description }}</p>
+      <!-- 01: primary, established capability -->
+      <article class="card mt-10" data-animate="fade-up" data-delay="100" aria-labelledby="cap-01-heading">
+        <div class="grid lg:grid-cols-2 gap-8 lg:gap-12">
+          <div>
+            <p class="font-display text-orange text-2xl font-bold">{{ primaryCapability.number }}</p>
+            <h3 id="cap-01-heading" class="heading-card mt-2">{{ primaryCapability.title }}</h3>
+            <p class="content-spacing-sm text-offwhite">{{ primaryCapability.summary }}</p>
+            <p class="content-spacing text-body">{{ primaryCapability.detail }}</p>
+          </div>
+          <ul class="space-y-3 self-center">
+            <li
+              v-for="item in primaryCapability.items"
+              :key="item.label"
+              class="flex items-start gap-2 text-offwhite"
+            >
+              <Icon name="check" size="20" class="text-orange flex-shrink-0 mt-0.5" />
+              {{ item.label }}
+            </li>
+          </ul>
         </div>
+      </article>
+
+      <!-- 02–04 -->
+      <div class="mt-6 grid md:grid-cols-3 gap-6">
+        <article
+          v-for="(cap, index) in capabilities"
+          :key="cap.number"
+          class="p-6 rounded-lg gradient-border"
+          data-animate="fade-up"
+          :data-delay="150 + (index * 50)"
+          :aria-labelledby="`cap-${cap.number}-heading`"
+        >
+          <p class="font-display text-orange text-xl font-bold">{{ cap.number }}</p>
+          <h3 :id="`cap-${cap.number}-heading`" class="text-offwhite font-semibold text-lg mt-2">{{ cap.title }}</h3>
+          <p class="text-slate text-sm mt-2">{{ cap.summary }}</p>
+          <ul class="mt-5 space-y-2 text-sm">
+            <li v-for="item in cap.items" :key="item.label" class="text-offwhite">
+              {{ item.label }}
+              <span v-if="item.emerging" class="capability-emerging">Emerging</span>
+            </li>
+          </ul>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- WHAT'S INCLUDED -->
-  <section class="bg-ink" aria-labelledby="included-heading">
-    <div class="container section-padding">
-      <div class="max-w-3xl">
-        <h2 id="included-heading" class="heading-section" data-animate="fade-up">
-          What Ships With Every Tool
-        </h2>
-      </div>
-
-      <div class="mt-8 grid md:grid-cols-2 gap-x-12 gap-y-8">
-        <div
-          v-for="(item, index) in included"
-          :key="item.title"
-          data-animate="fade-up"
-          :data-delay="100 + (index * 50)"
-        >
-          <div class="flex items-center gap-2 mb-2">
-            <Icon name="check" size="20" class="text-orange" />
-            <h3 class="text-offwhite font-semibold">{{ item.title }}</h3>
-          </div>
-          <p class="text-slate text-sm">{{ item.description }}</p>
-        </div>
-      </div>
-
-      <div class="mt-16">
-        <h3 class="text-offwhite font-semibold mb-6" data-animate="fade-up">When You Need More</h3>
-        <div class="grid md:grid-cols-3 gap-6">
-          <div
-            v-for="(item, index) in addOns"
-            :key="item.title"
-            class="p-5 rounded-lg gradient-border"
-            data-animate="fade-up"
-            :data-delay="100 + (index * 50)"
-          >
-            <h4 class="text-orange font-semibold mb-2">{{ item.title }}</h4>
-            <p class="text-slate text-sm">{{ item.description }}</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FEATURED WORK -->
+  <!-- SELECTED WORK -->
   <section id="work" class="bg-ink" aria-labelledby="work-heading">
     <div class="container section-padding">
       <div class="max-w-3xl">
         <h2 id="work-heading" class="heading-section" data-animate="fade-up">
-          Featured Work
+          Selected Work
         </h2>
         <p class="content-spacing text-lead" data-animate="fade-up" data-delay="100">
-          Real tools solving real problems.
+          Precision Frontend is a new practice. These projects were delivered by its founder at previous firms and as a freelancer; each notes where the work was done and the founder's role.
         </p>
       </div>
 
@@ -529,45 +543,56 @@ const processSteps = [
           data-animate="fade-up"
           :data-delay="100 + (index * 100)"
         >
-          <!-- Screenshot placeholder -->
-          <div class="mb-8 rounded-lg overflow-hidden bg-surface aspect-video flex items-center justify-center">
+          <div
+            v-if="project.image"
+            class="mb-8 rounded-lg overflow-hidden bg-surface aspect-video flex items-center justify-center"
+          >
             <img
-              v-if="project.image"
               :src="project.image"
               :alt="project.imageAlt || project.title + ' screenshot'"
               class="w-full h-full object-contain p-6"
               loading="lazy"
             />
-            <span v-else class="text-slate text-sm">Screenshot coming soon</span>
           </div>
 
           <div class="flex flex-col lg:flex-row lg:items-start gap-8">
             <div class="lg:w-2/3">
-              <div class="flex items-center gap-3 mb-4">
+              <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mb-4">
                 <span class="text-orange font-semibold">{{ project.client }}</span>
                 <span class="text-slate text-sm">{{ project.tech }}</span>
               </div>
-              <h3 class="heading-card mb-4">{{ project.title }}</h3>
+              <h3 class="heading-card mb-2">{{ project.title }}</h3>
+              <p class="text-slate text-sm mb-4">
+                {{ project.deliveredAt }} · Role: {{ project.role }}
+              </p>
               <p class="text-body mb-6">{{ project.description }}</p>
 
-              <div class="grid md:grid-cols-3 gap-4 mb-6">
-                <div>
+              <div
+                v-if="project.challenge || project.solution || project.result"
+                class="grid md:grid-cols-3 gap-4 mb-6"
+              >
+                <div v-if="project.challenge">
                   <p class="text-orange text-xs font-semibold uppercase tracking-wide mb-1">Challenge</p>
                   <p class="text-slate text-sm">{{ project.challenge }}</p>
                 </div>
-                <div>
+                <div v-if="project.solution">
                   <p class="text-orange text-xs font-semibold uppercase tracking-wide mb-1">Solution</p>
                   <p class="text-slate text-sm">{{ project.solution }}</p>
                 </div>
-                <div>
+                <div v-if="project.result">
                   <p class="text-orange text-xs font-semibold uppercase tracking-wide mb-1">Result</p>
                   <p class="text-slate text-sm">{{ project.result }}</p>
                 </div>
               </div>
+
+              <figure v-if="project.quote" class="project-quote">
+                <blockquote class="text-offwhite">“{{ project.quote.text }}”</blockquote>
+                <figcaption class="text-slate text-sm mt-2">{{ project.quote.attribution }}</figcaption>
+              </figure>
             </div>
 
             <div class="lg:w-1/3">
-              <p class="text-offwhite text-sm font-semibold mb-3">Features</p>
+              <p class="text-offwhite text-sm font-semibold mb-3">Highlights</p>
               <ul class="space-y-2">
                 <li
                   v-for="feature in project.features"
@@ -585,115 +610,102 @@ const processSteps = [
     </div>
   </section>
 
-  <!-- PRICING -->
-  <section id="pricing" class="bg-ink" aria-labelledby="pricing-heading">
-    <div class="container section-padding">
-      <div class="max-w-3xl">
-        <h2 id="pricing-heading" class="heading-section" data-animate="fade-up">
-          How We Work
-        </h2>
-        <p class="content-spacing text-lead" data-animate="fade-up" data-delay="100">
-          Two ways to work together, depending on what you need.
-        </p>
-      </div>
-
-      <div class="actions-spacing services-carousel flex overflow-x-auto snap-x snap-mandatory md:overflow-visible md:flex-row gap-4 md:gap-8 items-start pt-2 pb-4 md:pt-0 md:pb-0 -mx-5 px-5 md:mx-0 md:px-0 scrollbar-hide">
-        <!-- data-animate lives on the wrapper: Vue's :class patch would strip animate-in from the article -->
-        <div
-          v-for="(plan, index) in plans"
-          :key="plan.id"
-          class="flex-none w-[85vw] md:w-auto md:flex-1 snap-center"
-          data-animate="fade-up"
-          :data-delay="100 + (index * 50)"
-        >
-          <article
-            class="expandable-card"
-            :class="{ 'is-expanded': cardsExpanded }"
-          >
-            <div class="expandable-card-inner" @click="toggleCards">
-              <div class="flex items-center gap-3 mb-4">
-                <span :class="plan.badgeClass">{{ plan.badge }}</span>
-                <span class="text-slate text-sm">{{ plan.meta }}</span>
-              </div>
-              <h3 class="heading-card">{{ plan.title }}</h3>
-              <p class="content-spacing-sm text-body">{{ plan.description }}</p>
-              <ul class="mt-4 space-y-1 text-sm text-slate">
-                <li v-for="item in plan.highlights" :key="item" class="flex items-center gap-2">
-                  <Icon name="check" size="16" class="text-orange flex-shrink-0" /> {{ item }}
-                </li>
-              </ul>
-
-              <div :id="`${plan.id}-pricing`" class="expandable-card-extra">
-                <div class="pt-6 mt-6 border-t border-orange/60 space-y-6">
-                  <div>
-                    <h4 class="text-offwhite font-semibold mb-3">{{ plan.tiersHeading }}</h4>
-                    <div class="space-y-3">
-                      <template v-for="tier in plan.tiers" :key="tier.name">
-                        <div class="flex flex-wrap justify-between items-baseline gap-x-2">
-                          <div>
-                            <span class="text-offwhite">{{ tier.name }}</span>
-                            <span v-if="tier.hours" class="text-slate text-sm ml-2">{{ tier.hours }}</span>
-                          </div>
-                          <span class="text-orange font-semibold whitespace-nowrap">{{ tier.price }}</span>
-                        </div>
-                        <p class="text-slate text-sm -mt-1">{{ tier.description }}</p>
-                      </template>
-                    </div>
-                  </div>
-                  <a href="#contact" class="btn-primary w-full sm:w-auto justify-center" @click.stop>{{ plan.cta }}</a>
-                </div>
-              </div>
-
-              <button
-                type="button"
-                class="expandable-card-toggle mt-6 text-orange text-sm font-medium"
-                :aria-expanded="cardsExpanded"
-                :aria-controls="`${plan.id}-pricing`"
-                @click.stop="toggleCards"
-              >
-                <span v-if="cardsExpanded">Show Less ↑</span>
-                <span v-else>View Pricing →</span>
-              </button>
-            </div>
-          </article>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- PROCESS -->
-  <section class="bg-ink" aria-labelledby="process-heading">
+  <!-- APPROACH -->
+  <section id="approach" class="bg-ink" aria-labelledby="approach-heading">
     <div class="container section-padding">
       <div class="max-w-3xl mb-12">
-        <h2 id="process-heading" class="heading-section" data-animate="fade-up">
-          How It Works
+        <h2 id="approach-heading" class="heading-section" data-animate="fade-up">
+          Approach
         </h2>
+        <p class="content-spacing text-lead" data-animate="fade-up" data-delay="100">
+          Considered execution, from the first conversation to the code that ships.
+        </p>
       </div>
 
       <div ref="processCardsRef" class="process-cards">
         <div
-          v-for="(step, index) in processSteps"
-          :key="step.step"
+          v-for="(principle, index) in principles"
+          :key="principle.step"
           class="process-card"
           :class="{ 'is-active': activeProcessIndex === index }"
           :style="{ animationDelay: `${index * 2}s` }"
         >
-          <div class="text-6xl font-display text-orange">{{ step.step }}</div>
+          <div class="text-6xl font-display text-orange" aria-hidden="true">{{ principle.step }}</div>
           <div>
-            <h3 class="text-offwhite font-semibold text-xl mb-3">{{ step.title }}</h3>
-            <p class="text-body text-sm">{{ step.description }}</p>
+            <h3 class="text-offwhite font-semibold text-xl mb-3">{{ principle.title }}</h3>
+            <p class="text-body text-sm">{{ principle.description }}</p>
           </div>
         </div>
       </div>
 
       <!-- Mobile dot indicators -->
-      <div class="flex justify-center gap-2 mt-6 sm:hidden">
+      <div class="flex justify-center gap-2 mt-6 sm:hidden" aria-hidden="true">
         <span
-          v-for="(step, index) in processSteps"
+          v-for="(principle, index) in principles"
           :key="'dot-' + index"
           class="w-2 h-2 rounded-full transition-colors"
           :class="activeProcessIndex === index ? 'bg-orange' : 'bg-orange/30'"
         ></span>
+      </div>
+
+      <div class="mt-16">
+        <h3 class="text-offwhite font-semibold text-xl mb-6" data-animate="fade-up">Ways to work together</h3>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div
+            v-for="(item, index) in engagements"
+            :key="item.title"
+            class="p-5 rounded-lg gradient-border"
+            data-animate="fade-up"
+            :data-delay="100 + (index * 50)"
+          >
+            <h4 class="text-orange font-semibold mb-2">{{ item.title }}</h4>
+            <p class="text-slate text-sm">{{ item.description }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section id="about" class="bg-ink" aria-labelledby="about-heading">
+    <div class="container section-padding">
+      <div class="grid lg:grid-cols-5 gap-12">
+        <div class="lg:col-span-3">
+          <h2 id="about-heading" class="heading-section" data-animate="fade-up">
+            About the practice
+          </h2>
+          <p class="content-spacing text-lead" data-animate="fade-up" data-delay="100">
+            Precision Frontend is the independent practice of Kyle Langford, a frontend architect and technical lead based in Boston.
+          </p>
+          <p class="content-spacing text-body" data-animate="fade-up" data-delay="150">
+            I've spent more than fifteen years building on enterprise CMS platforms, mostly Drupal, along with WordPress and Adobe AEM. That work has covered frontend architecture, component systems, and platform migrations for organizations in healthcare, higher education, energy, and publishing.
+          </p>
+          <p class="content-spacing text-body" data-animate="fade-up" data-delay="200">
+            The practice is deliberately small. You work with me directly, from scoping through delivery: the person who plans the work is the person who builds it.
+          </p>
+          <p class="content-spacing" data-animate="fade-up" data-delay="250">
+            <a href="https://kylelangford.com" target="_blank" rel="noopener" class="text-orange hover:underline">
+              Full portfolio and career history at kylelangford.com<span class="sr-only"> (opens in a new tab)</span> →
+            </a>
+          </p>
+        </div>
+      </div>
+
+      <h3 class="sr-only">What collaborators say</h3>
+      <div class="mt-12 grid md:grid-cols-2 gap-6">
+        <figure
+          v-for="(t, index) in testimonials"
+          :key="t.name"
+          class="p-6 rounded-lg gradient-border"
+          data-animate="fade-up"
+          :data-delay="100 + (index * 50)"
+        >
+          <blockquote class="text-offwhite">“{{ t.text }}”</blockquote>
+          <figcaption class="mt-4 text-sm">
+            <span class="text-offwhite font-semibold">{{ t.name }}</span>
+            <span class="text-slate">, {{ t.title }}</span>
+          </figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -704,19 +716,19 @@ const processSteps = [
       <div class="max-w-2xl mx-auto">
         <div class="text-center mb-12">
           <h2 id="contact-heading" class="heading-section" data-animate="fade-up">
-            Let's Build Your Tool
+            Discuss a project
           </h2>
           <p class="content-spacing text-body" data-animate="fade-up" data-delay="100">
-            Tell us what you need. We'll scope it and send a fixed-price quote within 48 hours.
+            Project builds, technical consulting, and agency partnerships. Tell me what you're working on and inquiries come straight to me.
           </p>
         </div>
 
         <!-- Success State -->
-        <div v-if="formStatus === 'success'" class="card text-center" data-animate="fade-up">
-          <div class="text-5xl mb-4">&#10003;</div>
-          <h3 class="heading-card">Got It</h3>
+        <div v-if="formStatus === 'success'" class="card text-center" role="status">
+          <div class="text-5xl mb-4" aria-hidden="true">&#10003;</div>
+          <h3 class="heading-card">Message received</h3>
           <p class="content-spacing text-body">
-            We'll review your project and send a quote within 24-48 hours.
+            Thanks for reaching out. I'll review the details and be in touch.
           </p>
         </div>
 
@@ -730,6 +742,7 @@ const processSteps = [
                 id="company"
                 v-model="form.company"
                 required
+                autocomplete="organization"
                 class="form-input"
                 placeholder="Acme Inc"
               />
@@ -741,6 +754,7 @@ const processSteps = [
                 id="name"
                 v-model="form.name"
                 required
+                autocomplete="name"
                 class="form-input"
                 placeholder="Jane Smith"
               />
@@ -755,16 +769,20 @@ const processSteps = [
                 id="email"
                 v-model="form.email"
                 required
+                autocomplete="email"
                 class="form-input"
                 placeholder="jane@acme.com"
               />
             </div>
             <div>
-              <label for="siteUrl" class="block text-sm font-medium text-offwhite mb-2">Website URL</label>
+              <label for="siteUrl" class="block text-sm font-medium text-offwhite mb-2">
+                Website URL <span class="text-slate font-normal">(optional)</span>
+              </label>
               <input
                 type="url"
                 id="siteUrl"
                 v-model="form.siteUrl"
+                autocomplete="url"
                 class="form-input"
                 placeholder="https://acme.com"
               />
@@ -773,19 +791,19 @@ const processSteps = [
 
           <div class="mt-6">
             <label for="message" class="block text-sm font-medium text-offwhite mb-2">
-              What tool do you need?
+              What are you working on?
             </label>
             <textarea
               id="message"
               v-model="form.message"
-              rows="4"
+              rows="5"
               required
               class="form-input"
-              placeholder="We need a savings calculator that shows customers their potential ROI based on their industry and usage..."
+              placeholder="A platform migration, a design system, a custom tool, or a partnership on an upcoming client project..."
             ></textarea>
           </div>
 
-          <div v-if="formStatus === 'error'" class="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm">
+          <div v-if="formStatus === 'error'" role="alert" class="mt-4 p-3 bg-red-500/10 border border-red-500/20 rounded-lg text-red-400 text-sm">
             {{ formError }}
           </div>
 
@@ -796,7 +814,7 @@ const processSteps = [
               :disabled="formStatus === 'submitting'"
             >
               <span v-if="formStatus === 'submitting'">Sending...</span>
-              <span v-else>Get a Quote</span>
+              <span v-else>Send inquiry</span>
             </button>
           </div>
         </form>

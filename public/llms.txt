@@ -1,46 +1,38 @@
-# Precision Frontend Engineering
+# Precision Frontend
 
-> Web development done right. Pixel-perfect builds, polished interactions, clean code.
+> Independent digital engineering practice. Engineering with intention.
 
 ## About
 
-Precision Frontend Engineering specializes in high-quality web development—design-to-code builds, interactive UI, animations, dashboards, CMS theming, and complex integrations.
+Precision Frontend is the independent, founder-led practice of Kyle Langford, a frontend architect and technical lead based in Boston with more than 15 years of experience on enterprise CMS platforms (Drupal, WordPress, Adobe AEM). Clients work directly with the founder from scoping through delivery.
 
-## Services
+## Capabilities
 
-- Site Building: Full builds from design to launch, pixel-perfect implementation
-- Interactive Elements: Forms, filters, dynamic UI, multi-step flows
-- Animation & Effects: Micro-interactions, scroll effects, state transitions
-- Dashboards & Data: Admin panels, charts, reporting interfaces
-- CMS Theming: WordPress, headless CMS, custom theme development
-- Form Integrations: Validation logic, third-party APIs, connected systems
-- Tracking & Analytics: Custom event tracking, goal conversions, analytics setup
+1. Engineering & Architecture (core): frontend architecture, design systems and component libraries, enterprise CMS development, headless and composable architectures, platform modernization and migrations, performance and accessibility, multi-site and white-label architectures.
+2. Digital Experiences: marketing websites, interactive and creative development, motion and animation, digital brand implementation, data visualization. Generative media and immersive experiences are emerging capabilities.
+3. Digital Products & Tools: custom web applications, interactive calculators and configurators, dashboards and internal tools, client portals, prototypes and MVPs. AI-enabled applications and workflow automation are emerging capabilities.
+4. Technical Advisory: architecture assessments and technical audits, technology strategy and platform selection, modernization planning, fractional technical leadership, agency and engineering-team partnerships.
 
-## Tech Stack
+## Selected work
 
-Vue, Svelte, TypeScript, Node.js, PostgreSQL, Tailwind, Vercel, OpenAI, Anthropic
+All selected work predates Precision Frontend and was delivered by the founder at previous firms or as a freelancer.
 
-## Projects
+- Demand Response Earnings Calculator (energy company; delivered at Brunello, Inc.; UX Development & Data Architecture): Vue, Python, Adobe AEM. About 400,000 location records consolidated into roughly 130 JSON shards; deployment package reduced from several gigabytes to roughly 1.5 MB.
+- Healthcare Microsite & Theming Platform (Linkwell Health; delivered at Brunello, Inc.; Theme Architecture & UX Development): shared Drupal theming layer for approximately 10–20 healthcare microsites.
+- Alumni Magazine Redesign (Princeton Alumni Weekly; delivered at Brunello, Inc.; UX Lead): 41 pages built from approximately 30 core components and about 100 documented variations.
+- Component-Based Email Builder (Drizly; freelance via Raskyl, LLC; Application Design & Development): AngularJS campaign builder with roughly a dozen reusable templates and components.
 
-- Spend Analyzer: https://spend-analyzer.precisionfrontend.com
-  A micro SaaS tool for understanding spending patterns with CSV import and interactive charts.
+## Ways to work together
 
-- ReadableJS: https://readableJS.precisionfrontend.com
-  A developer tool that analyzes JavaScript code for readability and maintainability.
-
-- QR Holo: https://holo-qr.vercel.app
-  Generate QR codes with holographic visual effects.
-
-- (Add)ictive Programming: https://addictiveprogramming.com
-  Technical blog covering web development, AI integration, and mental health in tech.
+Project builds, agency partnerships, and technical advisory.
 
 ## Contact
 
-- Email: kyle.langford@gmail.com
+- Email: business@precisionfrontend.com
 - Website: https://precisionfrontend.com
-- Blog: https://kylelangford.com/blog
-- LinkedIn: https://linkedin.com/in/kylelangford
+- Founder: https://kylelangford.com
+- LinkedIn: https://www.linkedin.com/in/kylelangford/
 
 ## Location
 
-United States
+Boston, MA, United States

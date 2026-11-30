@@ -4,7 +4,15 @@ This file provides context to Claude Code when working on this repository.
 
 ## Project Overview
 
-Precision Frontend Engineering - A single-page marketing site for a software development company specializing in web apps, micro SaaS, and AI integration.
+Precision Frontend - Marketing site for an independent, founder-led digital engineering practice (Kyle Langford). Positioning: "Independent Digital Engineering Practice" / "Engineering with intention." Core emphasis is frontend architecture, design systems, and enterprise CMS (Drupal, WordPress, Adobe AEM).
+
+Homepage sections (src/views/HomeView.vue): Hero (fixed intro screen, the only h1) → Introduction → Capabilities (four areas; 01 Engineering & Architecture is primary; `emerging` items are labeled) → Selected Work → Approach (principles + ways to work together) → About (founder + testimonials) → Contact.
+
+Content rules:
+- All selected work predates the practice; every project must state where it was delivered (e.g. "Delivered at Brunello, Inc.") and the founder's role.
+- Don't invent clients, metrics, testimonials, or pricing. Pricing is intentionally not published.
+- Founder-led voice: practice-centered copy, first person only in About/Contact. Don't imply a team.
+- /services/* routes are live but unlinked pending a rewrite.
 
 ## Tech Stack
 
@@ -18,14 +26,20 @@ Precision Frontend Engineering - A single-page marketing site for a software dev
 
 ```
 src/
-├── App.vue      # Main single-file component (all sections)
-├── main.ts      # Vue app initialization
-├── style.css    # Tailwind config + custom CSS
-└── env.d.ts     # TypeScript declarations
+├── App.vue                 # Header, footer, RouterView
+├── views/HomeView.vue      # Homepage (all sections)
+├── views/services/*.vue    # Legacy service pages (unlinked)
+├── components/             # Icon, ServicePage
+├── router/index.ts
+├── main.ts
+└── style.css               # Tailwind config + custom CSS
+
+api/contact.js              # Vercel function: contact form -> Resend email
 
 public/
 ├── favicon.svg
-└── llms.txt     # LLM context file
+├── images/work/            # Project screenshots
+└── llms.txt                # LLM context file (keep in sync with homepage)
 ```
 
 ## Code Conventions
@@ -58,7 +72,6 @@ public/
 - IntersectionObserver-based scroll animations
 - `data-animate="fade-up"` attribute for animated elements
 - `data-delay` attribute for staggered animations
-- Sticky stacking cards in Featured Projects section
 
 ## Commands
 
@@ -72,9 +85,6 @@ npm run preview  # Preview production build
 
 ### Scroll Animations
 Elements with `data-animate="fade-up"` are observed and animated when entering viewport. Respects `prefers-reduced-motion`.
-
-### Sticky Stacking
-Featured Projects uses CSS sticky positioning (`.stack-card`) to create a card stacking effect on scroll.
 
 ### Theme Tokens
 All colors and fonts are defined as CSS custom properties in `:root` and `@theme` for consistency.

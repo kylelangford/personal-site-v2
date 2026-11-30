@@ -19,17 +19,12 @@ onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
 })
 
-const services = [
-  { title: 'Legacy CMS', link: '/services/legacy-cms' },
-  { title: 'Performance', link: '/services/performance' },
-  { title: 'Broken Links', link: '/services/broken-links' },
-  { title: 'Local SEO', link: '/services/local-seo' },
-  { title: 'Accessibility', link: '/services/accessibility' },
-  { title: 'Conversion', link: '/services/conversion' },
-  { title: 'Redesign', link: '/services/redesign' },
-  { title: 'Scaling', link: '/services/scaling' },
-  { title: 'Competitive Analysis', link: '/services/competitive-analysis' },
-  { title: 'Tech Migration', link: '/services/tech-migration' }
+// Primary navigation: homepage sections only. The /services/* routes stay live
+// but unlinked until the service pages are revisited against the new positioning.
+const navItems = [
+  { label: 'Capabilities', href: '/#capabilities' },
+  { label: 'Work', href: '/#work' },
+  { label: 'About', href: '/#about' }
 ]
 </script>
 
@@ -63,29 +58,15 @@ const services = [
         </RouterLink>
 
         <div class="flex items-center gap-6">
-          <div class="relative group">
-            <button class="text-slate hover:text-offwhite transition-colors text-sm flex items-center gap-1">
-              Services
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-            <div class="absolute top-full left-0 mt-2 w-56 bg-black border border-orange/20 rounded-lg shadow-xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200">
-              <div class="p-2">
-                <RouterLink
-                  v-for="service in services"
-                  :key="service.link"
-                  :to="service.link"
-                  class="block px-3 py-2 text-sm text-slate hover:text-offwhite hover:bg-orange/10 rounded transition-colors"
-                >
-                  {{ service.title }}
-                </RouterLink>
-              </div>
-            </div>
-          </div>
-          <span class="hidden sm:block">
-            <a href="/#contact" class="btn-primary text-sm py-2 px-4">Get a Quote</a>
-          </span>
+          <ul class="hidden md:flex items-center gap-6 text-sm">
+            <li v-for="item in navItems" :key="item.href">
+              <a :href="item.href" class="text-slate hover:text-offwhite transition-colors">{{ item.label }}</a>
+            </li>
+          </ul>
+          <a href="/#contact" class="btn-primary text-sm py-2 px-4">
+            <span class="sm:hidden">Contact</span>
+            <span class="hidden sm:inline">Discuss a project</span>
+          </a>
         </div>
       </nav>
     </div>
@@ -101,11 +82,14 @@ const services = [
       <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-4">
         <div>
           <p class="font-semibold text-offwhite">Precision Frontend</p>
-          <p class="text-sm">Interactive tools for marketing teams · Boston, MA</p>
+          <p class="text-sm">Independent digital engineering practice · Boston, MA</p>
         </div>
-        <div class="text-sm">
+        <div class="text-sm flex flex-wrap gap-x-6 gap-y-2">
+          <a href="mailto:business@precisionfrontend.com" class="text-slate hover:text-offwhite transition-colors">
+            business@precisionfrontend.com
+          </a>
           <a href="https://kylelangford.com" target="_blank" rel="noopener" class="text-orange hover:underline">
-            Full portfolio & case studies →
+            Founder portfolio<span class="sr-only"> (opens in a new tab)</span> →
           </a>
         </div>
       </div>
