@@ -398,16 +398,19 @@ const testimonials = [
     <div class="intro-content" :class="{ 'intro-visible': introComplete && !introHidden }">
       <p class="intro-eyebrow">Independent Digital Engineering Practice</p>
       <h1 id="hero-heading" class="intro-headline font-display">
-        Engineering <span class="text-orange">with intention.</span>
+        Websites built like <span class="text-orange">precision machines.</span>
       </h1>
       <p class="intro-subline text-slate">
-        Frontend architecture, design systems, enterprise CMS platforms, and custom web tools.
-        Fifteen years of building on Drupal, WordPress, and Adobe AEM, with direct access to the engineer doing the work.
+        Fast, durable, and engineered to perform for years. Frontend architecture, design systems, and enterprise CMS
+        platforms on Drupal, WordPress, and Adobe AEM, built by the engineer you talk to.
       </p>
       <div class="intro-actions">
         <a href="#contact" class="btn-primary">Discuss a project</a>
         <a href="#capabilities" class="btn-ghost">See capabilities</a>
       </div>
+      <p class="intro-spec">
+        <span>Drupal</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>WordPress</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>AEM</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>Design Systems</span>
+      </p>
       <div class="intro-scroll-hint mt-10" aria-hidden="true">
         <Icon name="arrow-down" size="20" class="intro-arrow" />
       </div>
