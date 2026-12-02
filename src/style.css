@@ -211,7 +211,7 @@ section:not(.intro-screen) {
 
 /* Card with gradient border */
 .card {
-    @apply rounded-2xl p-6;
+    @apply rounded-2xl p-5 sm:p-6 md:p-10;
     background: var(--color-surface);
     position: relative;
     z-index: 0;
@@ -401,19 +401,19 @@ section:not(.intro-screen) {
 
 /* Layout & Spacing */
 .section-padding {
-    @apply py-16 md:py-24;
+    @apply py-14 sm:py-20 md:py-36;
 }
 
 .section-padding-sm {
-    @apply py-16 md:py-20;
+    @apply py-12 sm:py-16 md:py-24;
 }
 
 .content-spacing {
-    @apply mt-6;
+    @apply mt-5 md:mt-8;
 }
 
 .content-spacing-sm {
-    @apply mt-3;
+    @apply mt-3 md:mt-4;
 }
 
 .content-spacing-xs {
@@ -421,7 +421,7 @@ section:not(.intro-screen) {
 }
 
 .actions-spacing {
-    @apply mt-8 flex flex-wrap gap-6;
+    @apply mt-8 md:mt-12 flex flex-wrap gap-6;
 }
 
 
@@ -629,6 +629,20 @@ button:focus-visible {
 .hero-glow-container {
     position: relative;
     overflow: hidden;
+    /* Transparent so the fixed body grid + top glow stay pinned behind it */
+    background: transparent;
+}
+
+/* Hand the pinned grid off to solid ink before the next section */
+.hero-glow-container::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 35%;
+    background: linear-gradient(to bottom, transparent, var(--color-ink));
+    pointer-events: none;
 }
 
 /* Reduce glow orbs on mobile to prevent overflow */
@@ -668,6 +682,63 @@ button:focus-visible {
     .btn-primary::before {
         display: none;
     }
+}
+
+
+/* ========================================
+   SPEC READOUTS (work cards)
+   ======================================== */
+
+.spec-readout {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: 1px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 0.5rem;
+    overflow: hidden;
+}
+
+.spec-readout-item {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 0.875rem 1rem;
+    background: var(--color-ink);
+}
+
+.spec-readout-value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--color-orange);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 18px rgba(234, 55, 0, 0.35);
+}
+
+@media (max-width: 639px) {
+    .spec-readout {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .spec-readout-item:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+    }
+
+    .spec-readout-value {
+        font-size: 1.5rem;
+    }
+}
+
+.spec-readout-label {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-slate);
 }
 
 
@@ -953,14 +1024,69 @@ button:focus-visible {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 0;
+    justify-content: space-between;
+    height: 15rem;
+}
+
+/* Gauge spine with minor ticks; spans first tick centre to last tick centre */
+.gauge-track {
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    right: 4px;
+    width: 10px;
+    pointer-events: none;
+    background:
+        linear-gradient(to left, rgba(255, 255, 255, 0.18) 0 1px, transparent 1px),
+        repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.14) 0 1px, transparent 1px 9px);
+    background-size: 100% 100%, 5px 100%;
+    background-position: right, right;
+    background-repeat: no-repeat;
+}
+
+.gauge-needle {
+    position: absolute;
+    right: -2px;
+    top: calc(var(--gauge, 0) * 100%);
+    width: 26px;
+    height: 2px;
+    background: var(--color-orange);
+    box-shadow: 0 0 8px rgba(234, 55, 0, 0.9), 0 0 2px rgba(255, 107, 53, 1);
+    transform: translateY(-50%);
+    transition: top 0.12s linear;
+}
+
+.gauge-needle::after {
+    content: "";
+    position: absolute;
+    left: -3px;
+    top: 50%;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--color-orange-light);
+    transform: translateY(-50%);
+}
+
+.gauge-readout {
+    position: absolute;
+    top: calc(100% + 0.75rem);
+    right: 2px;
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    letter-spacing: 0.12em;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-slate);
+    opacity: 0.8;
 }
 
 .nav-dot {
+    position: relative;
     border: none;
     background: transparent;
     cursor: pointer;
-    padding: 2px 4px;
+    height: 24px;
+    padding: 0 4px 0 12px;
     display: flex;
     align-items: center;
     gap: 0.75rem;
@@ -970,24 +1096,30 @@ button:focus-visible {
     font-size: var(--text-xs); /* 13px */
     color: var(--color-offwhite);
     opacity: 0;
-    transform: translateY(6px);
+    transform: translateX(6px);
     transition: opacity 0.25s ease, transform 0.25s ease;
     white-space: nowrap;
     pointer-events: none;
 }
 
-.nav-dot:hover .nav-dot-label {
+.nav-dot:hover .nav-dot-label,
+.nav-dot:focus-visible .nav-dot-label,
+.nav-dot-active .nav-dot-label {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateX(0);
 }
 
+.nav-dot-active .nav-dot-label {
+    color: var(--color-orange-light);
+}
+
+/* Major tick */
 .nav-dot-inner {
-    width: 8px;
-    height: 8px;
-    border-radius: 4px;
+    width: 12px;
+    height: 2px;
     background: var(--color-slate);
-    opacity: 0.5;
-    transition: all 0.3s ease;
+    opacity: 0.6;
+    transition: width 0.3s ease, background-color 0.3s ease, opacity 0.3s ease;
     flex-shrink: 0;
 }
 
@@ -996,9 +1128,8 @@ button:focus-visible {
 }
 
 .nav-dot-active .nav-dot-inner {
-    width: 8px;
-    height: 24px;
-    background: var(--color-orange);
+    width: 18px;
+    background: var(--color-offwhite);
     opacity: 1;
 }
 

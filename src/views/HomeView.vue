@@ -24,6 +24,9 @@ const sections = [
   { id: 'contact', label: 'Contact' }
 ]
 
+// Portfolio screenshots are hidden until stronger images are ready; flip to true to restore
+const showWorkImages = false
+
 // Computed intro opacity based on scroll
 const introOpacity = computed(() => {
   const fadeStart = 0
@@ -48,6 +51,48 @@ const introTranslateY = computed(() => {
 // Hero background video: paused for reduced-motion users (poster frame shows instead)
 const heroVideoRef = ref(null)
 
+// Gauge nav: needle position 0..1 along the section ticks
+const gaugeProgress = ref(0)
+const gaugeReadout = computed(() => String(Math.round(gaugeProgress.value * 100)).padStart(3, '0'))
+
+// Spec readouts count up once when they scroll into view
+let countObserver = null
+
+function formatStat(value, decimals = 0) {
+  return value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+}
+
+function runCountUp(el) {
+  const to = parseFloat(el.dataset.to)
+  const from = parseFloat(el.dataset.from || 0)
+  const decimals = parseInt(el.dataset.decimals || 0)
+  const duration = 1400
+  const start = performance.now()
+  const tick = (now) => {
+    const t = Math.min(1, (now - start) / duration)
+    const eased = 1 - Math.pow(1 - t, 3)
+    el.textContent = formatStat(from + (to - from) * eased, decimals)
+    if (t < 1) requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}
+
+function updateGauge(sectionElements) {
+  const n = sectionElements.length
+  if (n < 2) return
+  const mid = window.scrollY + window.innerHeight / 2
+  // The intro is a fixed layer, so pin its "top" to the start of the document
+  const tops = sectionElements.map((el, i) => (i === 0 ? 0 : el.getBoundingClientRect().top + window.scrollY))
+  let idx = 0
+  for (let i = 0; i < n; i++) if (mid >= tops[i]) idx = i
+  if (idx >= n - 1) {
+    gaugeProgress.value = 1
+    return
+  }
+  const frac = Math.min(1, Math.max(0, (mid - tops[idx]) / (tops[idx + 1] - tops[idx])))
+  gaugeProgress.value = (idx + frac) / (n - 1)
+}
+
 // Scroll handler
 function handleScroll() {
   scrollY.value = window.scrollY
@@ -61,6 +106,8 @@ function handleScroll() {
       break
     }
   }
+
+  updateGauge(sectionElements)
 
   if (scrollY.value > 200) {
     document.body.classList.add('scrolled-past-intro')
@@ -132,7 +179,23 @@ onMounted(() => {
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+  // Count-up spec readouts (final values are already rendered for no-JS / reduced motion)
+  if (!prefersReducedMotion) {
+    const counters = document.querySelectorAll('[data-countup]')
+    counters.forEach(el => { el.textContent = formatStat(parseFloat(el.dataset.from || 0), parseInt(el.dataset.decimals || 0)) })
+    countObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          runCountUp(entry.target)
+          countObserver.unobserve(entry.target)
+        }
+      })
+    }, { threshold: 0.6 })
+    counters.forEach(el => countObserver.observe(el))
+  }
+
   window.addEventListener('scroll', handleScroll, { passive: true })
+  window.addEventListener('resize', handleScroll, { passive: true })
   handleScroll()
 
   if (prefersReducedMotion) {
@@ -196,6 +259,11 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
+  window.removeEventListener('resize', handleScroll)
+  if (countObserver) {
+    countObserver.disconnect()
+    countObserver = null
+  }
   document.body.classList.remove('scrolled-past-intro')
   if (observer) {
     observer.disconnect()
@@ -279,6 +347,11 @@ const projects = [
     challenge: 'About 400,000 ZIP and postal code records stored as individual AEM Content Fragments.',
     solution: 'A Python pipeline that consolidates the records into roughly 130 JSON shards, loaded on demand and packaged for AEM.',
     result: 'The deployment package went from several gigabytes to roughly 1.5 MB.',
+    stats: [
+      { value: 400000, label: 'Location records' },
+      { prefix: '~', value: 130, label: 'JSON shards' },
+      { prefix: '~', value: 1.5, decimals: 1, suffix: ' MB', label: 'Deploy package, from several GB' }
+    ],
     features: ['Multi-step form with validation', 'Location-based program matching', 'Python data pipeline', 'Enterprise CMS integration'],
     image: '/images/work/demand-response-calculator.webp',
     imageAlt: 'Demand Response Earnings Calculator: zip code, industry, and load curtailment slider steps'
@@ -290,6 +363,9 @@ const projects = [
     role: 'Theme Architecture & UX Development',
     tech: 'Drupal, React',
     description: 'A shared Drupal theming layer that runs approximately 10–20 healthcare microsites from a common foundation, with React components for custom projects and integrations with APIs and structured feeds.',
+    stats: [
+      { prefix: '10–', from: 10, value: 20, label: 'Microsites on one theme' }
+    ],
     features: ['Shared theming layer', 'Multi-site architecture', 'React components', 'API and feed integrations'],
     quote: {
       text: 'Kyle was a thoughtful and reliable partner who understood both the technical and operational constraints of enterprise delivery.',
@@ -304,6 +380,11 @@ const projects = [
     tech: 'Drupal, component system',
     description: 'A responsive redesign planned as a component system from the start, then built in Drupal.',
     result: '41 pages built from approximately 30 core components and about 100 documented variations.',
+    stats: [
+      { value: 41, label: 'Pages' },
+      { prefix: '~', value: 30, label: 'Core components' },
+      { prefix: '~', value: 100, label: 'Documented variations' }
+    ],
     features: ['Wireframing', 'Responsive design', 'Documented component system', 'Drupal build']
   },
   {
@@ -316,6 +397,9 @@ const projects = [
     challenge: 'Producing high-volume campaigns took developer time on every send.',
     solution: 'The visual system translated into reusable, production-ready email components inside a custom builder.',
     result: 'Marketing builds campaigns from roughly a dozen reusable templates and components.',
+    stats: [
+      { prefix: '~', value: 12, label: 'Reusable templates and components' }
+    ],
     features: ['Drag-and-drop components', 'Real-time preview', 'Production-ready HTML export', 'Litmus testing integration'],
     image: '/images/work/drizly-email-builder.webp',
     imageAlt: 'Drizly email builder: project list, live email preview, and block editor fields'
@@ -421,7 +505,10 @@ const testimonials = [
   <div class="h-screen" aria-hidden="true"></div>
 
   <!-- PAGE NAV -->
-  <nav class="page-nav" aria-label="Page sections">
+  <nav class="page-nav" aria-label="Page sections" :style="{ '--gauge': gaugeProgress }">
+    <div class="gauge-track" aria-hidden="true">
+      <span class="gauge-needle"></span>
+    </div>
     <button
       v-for="section in sections"
       :key="section.id"
@@ -429,18 +516,20 @@ const testimonials = [
       class="nav-dot"
       :class="{ 'nav-dot-active': activeSection === section.id }"
       :aria-label="section.label"
+      :aria-current="activeSection === section.id ? 'true' : undefined"
     >
       <span class="nav-dot-label">{{ section.label }}</span>
       <span class="nav-dot-inner"></span>
     </button>
+    <span class="gauge-readout" aria-hidden="true">{{ gaugeReadout }}</span>
   </nav>
 
   <!-- INTRODUCTION -->
-  <section class="bg-ink hero-glow-container" aria-labelledby="introduction-heading">
+  <section class="hero-glow-container" aria-labelledby="introduction-heading">
     <div class="glow-orb glow-orb-1" aria-hidden="true"></div>
     <div class="glow-orb glow-orb-2" aria-hidden="true"></div>
 
-    <div class="container py-24 md:py-32 relative z-10">
+    <div class="container py-16 md:py-32 relative z-10">
       <div class="hero-content">
         <h2 id="introduction-heading" class="heading-hero">
           At the intersection of design and engineering.
@@ -469,14 +558,14 @@ const testimonials = [
 
       <!-- 01: primary, established capability -->
       <article class="card mt-10" data-animate="fade-up" data-delay="100" aria-labelledby="cap-01-heading">
-        <div class="grid lg:grid-cols-2 gap-8 lg:gap-12">
+        <div class="grid lg:grid-cols-2 gap-6 lg:gap-12">
           <div>
             <p class="font-display text-orange text-2xl font-bold">{{ primaryCapability.number }}</p>
             <h3 id="cap-01-heading" class="heading-card mt-2">{{ primaryCapability.title }}</h3>
             <p class="content-spacing-sm text-offwhite">{{ primaryCapability.summary }}</p>
             <p class="content-spacing text-body">{{ primaryCapability.detail }}</p>
           </div>
-          <ul class="space-y-3 self-center">
+          <ul class="space-y-4 self-center">
             <li
               v-for="item in primaryCapability.items"
               :key="item.label"
@@ -490,7 +579,7 @@ const testimonials = [
       </article>
 
       <!-- 02–04 -->
-      <div class="mt-6 grid md:grid-cols-3 gap-6">
+      <div class="mt-6 md:mt-10 grid md:grid-cols-3 gap-5 md:gap-8">
         <article
           v-for="(cap, index) in capabilities"
           :key="cap.number"
@@ -525,7 +614,7 @@ const testimonials = [
         </p>
       </div>
 
-      <div class="actions-spacing space-y-12">
+      <div class="actions-spacing space-y-8 md:space-y-16">
         <article
           v-for="(project, index) in projects"
           :key="project.title"
@@ -534,7 +623,7 @@ const testimonials = [
           :data-delay="100 + (index * 100)"
         >
           <div
-            v-if="project.image"
+            v-if="showWorkImages && project.image"
             class="mb-8 rounded-lg overflow-hidden bg-surface aspect-video flex items-center justify-center"
           >
             <img
@@ -556,6 +645,21 @@ const testimonials = [
                 {{ project.deliveredAt }} · Role: {{ project.role }}
               </p>
               <p class="text-body mb-6">{{ project.description }}</p>
+
+              <dl v-if="project.stats" class="spec-readout mb-6">
+                <div v-for="stat in project.stats" :key="stat.label" class="spec-readout-item">
+                  <dt class="spec-readout-label">{{ stat.label }}</dt>
+                  <dd class="spec-readout-value">
+                    <span class="sr-only">{{ stat.prefix }}{{ formatStat(stat.value, stat.decimals) }}{{ stat.suffix }}</span>
+                    <span aria-hidden="true">{{ stat.prefix }}<span
+                      data-countup
+                      :data-to="stat.value"
+                      :data-from="stat.from || 0"
+                      :data-decimals="stat.decimals || 0"
+                    >{{ formatStat(stat.value, stat.decimals) }}</span>{{ stat.suffix }}</span>
+                  </dd>
+                </div>
+              </dl>
 
               <div
                 v-if="project.challenge || project.solution || project.result"
@@ -603,7 +707,7 @@ const testimonials = [
   <!-- APPROACH -->
   <section id="approach" class="bg-ink" aria-labelledby="approach-heading">
     <div class="container section-padding">
-      <div class="max-w-3xl mb-12">
+      <div class="max-w-3xl mb-8 md:mb-16">
         <h2 id="approach-heading" class="heading-section" data-animate="fade-up">
           Approach
         </h2>
@@ -640,7 +744,7 @@ const testimonials = [
 
       <div class="mt-16">
         <h3 class="text-offwhite font-semibold text-xl mb-6" data-animate="fade-up">Ways to work together</h3>
-        <div class="grid md:grid-cols-3 gap-6">
+        <div class="grid md:grid-cols-3 gap-5 md:gap-8">
           <div
             v-for="(item, index) in engagements"
             :key="item.title"
@@ -659,7 +763,7 @@ const testimonials = [
   <!-- ABOUT -->
   <section id="about" class="bg-ink" aria-labelledby="about-heading">
     <div class="container section-padding">
-      <div class="grid lg:grid-cols-5 gap-12">
+      <div class="grid lg:grid-cols-5 gap-8 md:gap-12 lg:gap-20">
         <div class="lg:col-span-3">
           <h2 id="about-heading" class="heading-section" data-animate="fade-up">
             About the practice
@@ -682,7 +786,7 @@ const testimonials = [
       </div>
 
       <h3 class="sr-only">What collaborators say</h3>
-      <div class="mt-12 grid md:grid-cols-2 gap-6">
+      <div class="mt-10 md:mt-16 grid md:grid-cols-2 gap-5 md:gap-8">
         <figure
           v-for="(t, index) in testimonials"
           :key="t.name"
