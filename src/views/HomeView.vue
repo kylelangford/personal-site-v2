@@ -45,23 +45,8 @@ const introTranslateY = computed(() => {
   return -100 * (scrollY.value - moveStart) / (moveEnd - moveStart)
 })
 
-// Parallax transforms - faster = closer, slower = farther
-const parallax1 = computed(() => scrollY.value * 0.5)   // closest, fastest
-const parallax2 = computed(() => scrollY.value * -0.15) // far, slow
-const parallax3 = computed(() => scrollY.value * 0.35)  // mid-distance
-const parallax4 = computed(() => scrollY.value * -0.08) // farthest, slowest
-
-// Scale grows slightly as you scroll for depth effect
-const scale1 = computed(() => 1 + (scrollY.value * 0.0002))  // closest grows most
-const scale2 = computed(() => 1 + (scrollY.value * 0.00005)) // far, barely grows
-const scale3 = computed(() => 1 + (scrollY.value * 0.00015)) // mid
-const scale4 = computed(() => 1)                              // static, farthest
-
-// Opacity fades in as you scroll - closer fades in faster
-const geoOpacity1 = computed(() => Math.min(1, scrollY.value / 300))  // closest, fastest fade
-const geoOpacity2 = computed(() => Math.min(1, scrollY.value / 600))  // far, slow fade
-const geoOpacity3 = computed(() => Math.min(1, scrollY.value / 400))  // mid
-const geoOpacity4 = computed(() => Math.min(1, scrollY.value / 800))  // farthest, slowest
+// Hero background video: paused for reduced-motion users (poster frame shows instead)
+const heroVideoRef = ref(null)
 
 // Scroll handler
 function handleScroll() {
@@ -132,6 +117,11 @@ async function submitForm() {
 
 onMounted(() => {
   document.documentElement.setAttribute('data-theme', 'dark')
+
+  if (heroVideoRef.value && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    heroVideoRef.value.removeAttribute('autoplay')
+    heroVideoRef.value.pause()
+  }
 
   if ('scrollRestoration' in history) {
     history.scrollRestoration = 'manual'
@@ -373,28 +363,25 @@ const testimonials = [
 </script>
 
 <template>
-  <!-- GEOMETRIC PARALLAX SHAPES - layered for depth -->
-  <div class="geo-layer" aria-hidden="true">
-    <!-- Farthest layer - slowest, blurred, fades last -->
-    <div
-      class="geo-shape geo-accent geo-depth-far"
-      :style="{ transform: `translateY(${parallax4}px) rotate(-25deg) scale(${scale4})`, opacity: geoOpacity4 }"
-    ></div>
-    <!-- Far layer - slow, slight blur -->
-    <div
-      class="geo-shape geo-diagonal-2 geo-depth-mid"
-      :style="{ transform: `translateY(${parallax2}px) rotate(8deg) scale(${scale2})`, opacity: geoOpacity2 }"
-    ></div>
-    <!-- Mid layer -->
-    <div
-      class="geo-shape geo-triangle-1"
-      :style="{ transform: `translateY(${parallax3}px) rotate(5deg) scale(${scale3})`, opacity: geoOpacity3 }"
-    ></div>
-    <!-- Closest layer - fastest, sharp, fades first -->
-    <div
-      class="geo-shape geo-diagonal-1"
-      :style="{ transform: `translateY(${parallax1}px) rotate(-12deg) scale(${scale1})`, opacity: geoOpacity1 }"
-    ></div>
+  <!-- HERO BACKGROUND VIDEO (fixed behind the intro; fades with it) -->
+  <div
+    class="hero-video-layer"
+    aria-hidden="true"
+    :style="{ opacity: introOpacity, visibility: introHidden ? 'hidden' : 'visible' }"
+  >
+    <video
+      ref="heroVideoRef"
+      class="hero-video"
+      src="/videos/hero.mp4"
+      poster="/videos/hero-poster.jpg"
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="auto"
+      disablepictureinpicture
+    ></video>
+    <div class="hero-video-scrim"></div>
   </div>
 
   <!-- HERO (fixed intro screen; fades as you scroll) -->
