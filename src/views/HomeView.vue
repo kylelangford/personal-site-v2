@@ -17,7 +17,7 @@ let processObserver = null
 // Sections for navigation
 const sections = [
   { id: 'intro', label: 'Top' },
-  { id: 'capabilities', label: 'Capabilities' },
+  { id: 'capabilities', label: 'Services' },
   { id: 'work', label: 'Work' },
   { id: 'approach', label: 'Approach' },
   { id: 'about', label: 'About' },
@@ -57,6 +57,7 @@ const gaugeReadout = computed(() => String(Math.round(gaugeProgress.value * 100)
 
 // Spec readouts count up once when they scroll into view
 let countObserver = null
+let countPrimeObserver = null
 
 function formatStat(value, decimals = 0) {
   return value.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
@@ -179,19 +180,36 @@ onMounted(() => {
 
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
-  // Count-up spec readouts (final values are already rendered for no-JS / reduced motion)
+  // Count-up spec readouts. Real values stay in the DOM (for crawlers, no-JS and reduced
+  // motion); a counter only resets to its start value just before it scrolls into view.
   if (!prefersReducedMotion) {
     const counters = document.querySelectorAll('[data-countup]')
-    counters.forEach(el => { el.textContent = formatStat(parseFloat(el.dataset.from || 0), parseInt(el.dataset.decimals || 0)) })
+    const resetCounter = (el) => {
+      el.textContent = formatStat(parseFloat(el.dataset.from || 0), parseInt(el.dataset.decimals || 0))
+    }
+    countPrimeObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return
+        // Only prime counters approaching from below; ones already on screen or scrolled past keep their value
+        if (entry.boundingClientRect.top > window.innerHeight * 0.5) {
+          resetCounter(entry.target)
+          entry.target.dataset.primed = 'true'
+        }
+        countPrimeObserver.unobserve(entry.target)
+      })
+    }, { rootMargin: '0px 0px 300px 0px' })
     countObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting && entry.target.dataset.primed === 'true') {
           runCountUp(entry.target)
           countObserver.unobserve(entry.target)
         }
       })
     }, { threshold: 0.6 })
-    counters.forEach(el => countObserver.observe(el))
+    counters.forEach(el => {
+      countPrimeObserver.observe(el)
+      countObserver.observe(el)
+    })
   }
 
   window.addEventListener('scroll', handleScroll, { passive: true })
@@ -264,6 +282,10 @@ onUnmounted(() => {
     countObserver.disconnect()
     countObserver = null
   }
+  if (countPrimeObserver) {
+    countPrimeObserver.disconnect()
+    countPrimeObserver = null
+  }
   document.body.classList.remove('scrolled-past-intro')
   if (observer) {
     observer.disconnect()
@@ -275,64 +297,56 @@ onUnmounted(() => {
   }
 })
 
-// Capability areas. 01 is the established core and gets the most weight;
-// items marked `emerging` are framed as developing capabilities, not a track record.
-const primaryCapability = {
-  number: '01',
-  title: 'Engineering & Architecture',
-  summary: 'Scalable digital foundations built for performance, complexity, and longevity.',
-  detail: 'The core of the practice. Fifteen years of frontend architecture on enterprise CMS platforms, most of it in Drupal, alongside WordPress and Adobe AEM. Work ranges from component systems shared across dozens of sites to migrations off platforms that have reached end of life.',
-  items: [
-    { label: 'Frontend architecture' },
-    { label: 'Design systems and component libraries' },
-    { label: 'Enterprise CMS development: Drupal, WordPress, Adobe AEM' },
-    { label: 'Headless and composable architectures' },
-    { label: 'Platform modernization and migrations' },
-    { label: 'Performance and accessibility' },
-    { label: 'Multi-site and white-label architectures' }
-  ]
-}
+// Core offerings. Platform list is the source of truth for the stack (keep llms.txt in sync).
+const platforms = ['Drupal 11/12', 'PHP / Symfony', 'WordPress / Gutenberg / ACF', 'Adobe AEM', 'Shopify / Liquid']
 
-const capabilities = [
+const offerings = [
+  {
+    number: '01',
+    title: 'Enterprise CMS Modernization',
+    summary: 'For platforms that have outgrown their original build: upgraded, rebuilt, or migrated onto foundations that stay fast and maintainable.',
+    detail: 'Work typically starts with an assessment of the current platform, then moves through a phased plan: architecture, a component system, content migration, and a launch your team can run without me.',
+    showPlatforms: true,
+    items: [
+      'Upgrades and migrations to Drupal 11/12, including Drupal 7 and other end-of-life platforms',
+      'Design systems and component libraries',
+      'Performance and accessibility',
+      'Multi-site and white-label architectures',
+      'Headless and composable options',
+      'Platform audits and modernization plans'
+    ]
+  },
   {
     number: '02',
-    title: 'Digital Experiences',
-    summary: 'Distinctive digital experiences at the intersection of design and technology.',
+    title: 'Agency Development Partnerships',
+    summary: 'Senior CMS and frontend engineering for creative and digital agencies, scoped per project or ongoing.',
+    detail: 'Same stack, delivered under your brand or alongside your team. Most of the work below was delivered inside a digital agency, the same way this partnership works: shared timelines, client reviews, and clean handoffs.',
+    showPlatforms: false,
     items: [
-      { label: 'Marketing websites' },
-      { label: 'Interactive experiences and creative development' },
-      { label: 'Motion and animation' },
-      { label: 'Digital brand implementation' },
-      { label: 'Data visualization' },
-      { label: 'Generative media and immersive experiences', emerging: true }
-    ]
-  },
-  {
-    number: '03',
-    title: 'Digital Products & Tools',
-    summary: 'Purpose-built software that solves specific business problems.',
-    items: [
-      { label: 'Custom web applications' },
-      { label: 'Interactive calculators and configurators' },
-      { label: 'Dashboards and internal tools' },
-      { label: 'Client portals' },
-      { label: 'Prototypes and MVPs' },
-      { label: 'AI-enabled applications and workflow automation', emerging: true }
-    ]
-  },
-  {
-    number: '04',
-    title: 'Technical Advisory',
-    summary: 'Experienced technical guidance for complex digital challenges.',
-    items: [
-      { label: 'Architecture assessments and technical audits' },
-      { label: 'Technology strategy and platform selection' },
-      { label: 'Modernization planning' },
-      { label: 'Fractional technical leadership' },
-      { label: 'Agency and engineering-team partnerships' }
+      'White-label delivery',
+      'Technical scoping and estimates',
+      'Complex builds and integrations',
+      'Rescue and stabilization of troubled projects',
+      'Handoff-ready code and documentation'
     ]
   }
 ]
+
+const alsoAvailable = ['Custom tools, calculators, and portals', 'Technical advisory and fractional leadership']
+
+// Who it's for. Industries in `experience` are backed by the work below; target
+// industries (insurance/finance, industrial) appear only as audience copy, never as clients.
+const audiences = [
+  {
+    title: 'Organizations with platforms to modernize',
+    description: 'Established companies and institutions running Drupal, WordPress, or AEM, with a real platform and a lean in-house team. Including higher education, healthcare, energy and utilities, insurance and financial services, and industrial businesses.'
+  },
+  {
+    title: 'Agencies that need senior engineering',
+    description: 'Creative and digital agencies that need a senior CMS engineer on client work: white-label or alongside your team, from architecture through launch.'
+  }
+]
+const experience = ['Higher education', 'Healthcare & health tech', 'Energy & utilities', 'Publishing']
 
 // Selected work. All of it predates Precision Frontend, so each project states
 // where it was delivered and Kyle's role. Facts match kylelangford.com case studies.
@@ -416,32 +430,27 @@ const principles = [
 
 // Engagement types (no pricing; commercial terms are still an open decision)
 const engagements = [
-  { title: 'Project builds', description: 'Scoped engagements for a platform, a migration, a component system, or a custom tool, delivered end to end.' },
-  { title: 'Agency partnerships', description: 'Senior engineering capacity for creative and digital agencies, working alongside your team on client projects.' },
-  { title: 'Technical advisory', description: 'Assessments, platform decisions, and modernization plans before you commit budget to a direction.' }
+  { title: 'Platform assessment', tag: 'Start here', description: 'A short, fixed-scope review of your current platform: what is working, what is at risk, and a phased modernization plan you can act on with or without me.' },
+  { title: 'Fixed-scope projects', description: 'An upgrade, migration, component system, or rebuild, scoped up front and delivered end to end.' },
+  { title: 'Ongoing capacity', description: 'Senior engineering on a recurring basis, for agencies with a pipeline of client work or teams with a steady backlog.' }
 ]
 
 // Testimonials (from kylelangford.com; about Kyle's work at prior firms)
 const testimonials = [
-  {
-    text: 'Kyle was a thoughtful and reliable partner who understood both the technical and operational constraints of enterprise delivery.',
-    name: 'Jed H.',
-    title: 'Engineering Director'
-  },
   {
     text: "Kyle's depth of experience across various disciplines of design make him a powerful leader and well rounded professional.",
     name: 'Joseph H.',
     title: 'Senior Frontend Developer'
   },
   {
-    text: 'Kyle is an excellent designer who brought creative ideas to bear on our projects.',
-    name: 'Tom W.',
-    title: 'Design Principal'
-  },
-  {
     text: 'Kyle was great to work with. He took ideas from the marketing team and made them come to life.',
     name: 'Michelle O.',
     title: 'Marketing Manager'
+  },
+  {
+    text: 'Kyle is an excellent designer who brought creative ideas to bear on our projects.',
+    name: 'Tom W.',
+    title: 'Design Principal'
   }
 ]
 </script>
@@ -480,20 +489,20 @@ const testimonials = [
     }"
   >
     <div class="intro-content" :class="{ 'intro-visible': introComplete && !introHidden }">
-      <p class="intro-eyebrow">Independent Digital Engineering Practice</p>
+      <p class="intro-eyebrow">CMS Modernization · Agency Partnerships</p>
       <h1 id="hero-heading" class="intro-headline font-display">
         Websites built like <span class="text-orange">precision machines.</span>
       </h1>
       <p class="intro-subline text-slate">
-        Fast, durable, and engineered to perform for years. Frontend architecture, design systems, and enterprise CMS
-        platforms on Drupal, WordPress, and Adobe AEM, built by the engineer you talk to.
+        Enterprise CMS modernization for established organizations, and senior engineering for the agencies that
+        build for them. Built by the engineer you talk to.
       </p>
       <div class="intro-actions">
         <a href="#contact" class="btn-primary">Discuss a project</a>
-        <a href="#capabilities" class="btn-ghost">See capabilities</a>
+        <a href="#capabilities" class="btn-ghost">See services</a>
       </div>
       <p class="intro-spec">
-        <span>Drupal</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>WordPress</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>AEM</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>Design Systems</span>
+        <span>Drupal</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>WordPress</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>Adobe AEM</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>Shopify</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>Design Systems</span>
       </p>
       <div class="intro-scroll-hint mt-10" aria-hidden="true">
         <Icon name="arrow-down" size="20" class="intro-arrow" />
@@ -532,15 +541,28 @@ const testimonials = [
     <div class="container py-16 md:py-32 relative z-10">
       <div class="hero-content">
         <h2 id="introduction-heading" class="heading-hero">
-          At the intersection of design and engineering.
+          Digital work breaks down at the seams.
         </h2>
         <p class="content-spacing text-lead lead-content">
-          Complex digital work tends to break down at the seams: between design and code, between a CMS and the people who run it, between launch and year three.
+          Between design and code, between a CMS and the people who run it, between launch and year three.
         </p>
         <p class="content-spacing text-body lead-content">
-          Precision Frontend works in those seams. The practice brings design sensibility, engineering depth, and systems thinking to a single point of contact, and builds digital products that stay fast, accessible, and maintainable after handoff.
+          Precision Frontend works in those seams. I bring design sensibility, engineering depth, and systems thinking to a single point of contact, and build platforms that stay fast, accessible, and maintainable after handoff.
         </p>
       </div>
+
+      <div class="audience-grid" aria-label="Who it's for">
+        <div v-for="aud in audiences" :key="aud.title" class="audience-item">
+          <h3 class="audience-title">{{ aud.title }}</h3>
+          <p class="text-slate text-sm mt-2">{{ aud.description }}</p>
+        </div>
+      </div>
+      <p class="audience-experience">
+        <span class="audience-experience-label">Experience in</span>
+        <template v-for="(ind, i) in experience" :key="ind">
+          <span v-if="i" class="intro-spec-dot" aria-hidden="true">·</span><span>{{ ind }}</span>
+        </template>
+      </p>
     </div>
   </section>
 
@@ -549,56 +571,54 @@ const testimonials = [
     <div class="container section-padding">
       <div class="max-w-3xl">
         <h2 id="capabilities-heading" class="heading-section" data-animate="fade-up">
-          Capabilities
+          Services
         </h2>
         <p class="content-spacing text-lead" data-animate="fade-up" data-delay="100">
-          Four areas of practice, anchored in established engineering expertise.
+          Two core offerings: one for organizations that own a platform, one for the agencies that build them.
         </p>
       </div>
 
-      <!-- 01: primary, established capability -->
-      <article class="card mt-10" data-animate="fade-up" data-delay="100" aria-labelledby="cap-01-heading">
+      <article
+        v-for="(offer, index) in offerings"
+        :key="offer.number"
+        class="card"
+        :class="index === 0 ? 'mt-10' : 'mt-6 md:mt-8'"
+        data-animate="fade-up"
+        :data-delay="100 + index * 50"
+        :aria-labelledby="`offer-${offer.number}-heading`"
+      >
         <div class="grid lg:grid-cols-2 gap-6 lg:gap-12">
           <div>
-            <p class="font-display text-orange text-2xl font-bold">{{ primaryCapability.number }}</p>
-            <h3 id="cap-01-heading" class="heading-card mt-2">{{ primaryCapability.title }}</h3>
-            <p class="content-spacing-sm text-offwhite">{{ primaryCapability.summary }}</p>
-            <p class="content-spacing text-body">{{ primaryCapability.detail }}</p>
+            <p class="font-display text-orange text-2xl font-bold">{{ offer.number }}</p>
+            <h3 :id="`offer-${offer.number}-heading`" class="heading-card mt-2">{{ offer.title }}</h3>
+            <p class="content-spacing-sm text-offwhite">{{ offer.summary }}</p>
+            <p class="content-spacing text-body">{{ offer.detail }}</p>
+            <div v-if="offer.showPlatforms" class="content-spacing">
+              <p class="platform-label">Platforms</p>
+              <ul class="platform-tags">
+                <li v-for="p in platforms" :key="p" class="platform-tag">{{ p }}</li>
+              </ul>
+            </div>
           </div>
           <ul class="space-y-4 self-center">
             <li
-              v-for="item in primaryCapability.items"
-              :key="item.label"
+              v-for="item in offer.items"
+              :key="item"
               class="flex items-start gap-2 text-offwhite"
             >
               <Icon name="check" size="20" class="text-orange flex-shrink-0 mt-0.5" />
-              {{ item.label }}
+              {{ item }}
             </li>
           </ul>
         </div>
       </article>
 
-      <!-- 02–04 -->
-      <div class="mt-6 md:mt-10 grid md:grid-cols-3 gap-5 md:gap-8">
-        <article
-          v-for="(cap, index) in capabilities"
-          :key="cap.number"
-          class="p-6 rounded-lg gradient-border"
-          data-animate="fade-up"
-          :data-delay="150 + (index * 50)"
-          :aria-labelledby="`cap-${cap.number}-heading`"
-        >
-          <p class="font-display text-orange text-xl font-bold">{{ cap.number }}</p>
-          <h3 :id="`cap-${cap.number}-heading`" class="text-offwhite font-semibold text-lg mt-2">{{ cap.title }}</h3>
-          <p class="text-slate text-sm mt-2">{{ cap.summary }}</p>
-          <ul class="mt-5 space-y-2 text-sm">
-            <li v-for="item in cap.items" :key="item.label" class="text-offwhite">
-              {{ item.label }}
-              <span v-if="item.emerging" class="capability-emerging">Emerging</span>
-            </li>
-          </ul>
-        </article>
-      </div>
+      <p class="also-available" data-animate="fade-up" data-delay="150">
+        <span class="also-available-label">Also available</span>
+        <template v-for="(item, i) in alsoAvailable" :key="item">
+          <span v-if="i" class="intro-spec-dot" aria-hidden="true">·</span><span>{{ item }}</span>
+        </template>
+      </p>
     </div>
   </section>
 
@@ -610,7 +630,7 @@ const testimonials = [
           Selected Work
         </h2>
         <p class="content-spacing text-lead" data-animate="fade-up" data-delay="100">
-          Precision Frontend is a new practice. These projects were delivered by its founder at previous firms and as a freelancer; each notes where the work was done and the founder's role.
+          Enterprise CMS work across energy, healthcare, higher education, and publishing. Each project notes where it was delivered and my role.
         </p>
       </div>
 
@@ -712,7 +732,7 @@ const testimonials = [
           Approach
         </h2>
         <p class="content-spacing text-lead" data-animate="fade-up" data-delay="100">
-          Considered execution, from the first conversation to the code that ships.
+          How an engagement runs, from the first conversation to handoff.
         </p>
       </div>
 
@@ -752,6 +772,7 @@ const testimonials = [
             data-animate="fade-up"
             :data-delay="100 + (index * 50)"
           >
+            <p v-if="item.tag" class="engagement-tag">{{ item.tag }}</p>
             <h4 class="text-orange font-semibold mb-2">{{ item.title }}</h4>
             <p class="text-slate text-sm">{{ item.description }}</p>
           </div>
@@ -772,7 +793,7 @@ const testimonials = [
             Precision Frontend is the independent practice of Kyle Langford, a frontend architect and technical lead based in Boston.
           </p>
           <p class="content-spacing text-body" data-animate="fade-up" data-delay="150">
-            I've spent more than fifteen years building on enterprise CMS platforms, mostly Drupal, along with WordPress and Adobe AEM. That work has covered frontend architecture, component systems, and platform migrations for organizations in healthcare, higher education, energy, and publishing.
+            I've spent more than fifteen years building on enterprise CMS platforms, mostly Drupal and PHP, along with WordPress, Adobe AEM, and Shopify. That work has covered frontend architecture, component systems, and platform migrations for organizations in healthcare, higher education, energy, and publishing.
           </p>
           <p class="content-spacing text-body" data-animate="fade-up" data-delay="200">
             The practice is deliberately small. You work with me directly, from scoping through delivery: the person who plans the work is the person who builds it.
@@ -786,7 +807,7 @@ const testimonials = [
       </div>
 
       <h3 class="sr-only">What collaborators say</h3>
-      <div class="mt-10 md:mt-16 grid md:grid-cols-2 gap-5 md:gap-8">
+      <div class="mt-10 md:mt-16 grid md:grid-cols-3 gap-5 md:gap-8">
         <figure
           v-for="(t, index) in testimonials"
           :key="t.name"
@@ -813,7 +834,7 @@ const testimonials = [
             Discuss a project
           </h2>
           <p class="content-spacing text-body" data-animate="fade-up" data-delay="100">
-            Project builds, technical consulting, and agency partnerships. Tell me what you're working on and inquiries come straight to me.
+            Planning a CMS modernization, or need senior engineering on an agency project? Tell me what you're working on. I'll read it myself and reply with a few questions and a time to talk.
           </p>
         </div>
 

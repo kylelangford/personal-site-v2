@@ -22,7 +22,7 @@ onUnmounted(() => {
 // Primary navigation: homepage sections only. The /services/* routes stay live
 // but unlinked until the service pages are revisited against the new positioning.
 const navItems = [
-  { label: 'Capabilities', href: '/#capabilities' },
+  { label: 'Services', href: '/#capabilities' },
   { label: 'Work', href: '/#work' },
   { label: 'About', href: '/#about' }
 ]

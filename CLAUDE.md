@@ -4,7 +4,7 @@ This file provides context to Claude Code when working on this repository.
 
 ## Project Overview
 
-Precision Frontend - Marketing site for an independent, founder-led digital engineering practice (Kyle Langford). Positioning: "Independent Digital Engineering Practice" / "Websites built like precision machines." (hero headline; the background video is a black-on-black car-commercial montage, so the copy must name websites) Core emphasis is frontend architecture, design systems, and enterprise CMS (Drupal, WordPress, Adobe AEM).
+Precision Frontend - Marketing site for an independent, founder-led digital engineering practice (Kyle Langford). Positioning: core offerings are Enterprise CMS Modernization and Agency Development Partnerships. Hero headline "Websites built like precision machines." (the background video is a black-on-black car-commercial montage, so the copy must name websites). Stack (source of truth: `platforms` in HomeView.vue): Drupal 11/12, PHP / Symfony, WordPress / Gutenberg / ACF, Adobe AEM, Shopify / Liquid. Audience: established organizations with lean in-house teams, and digital agencies. Industries with real experience: higher ed, healthcare/health tech, energy/utilities, publishing. Insurance/finance and industrial are targets only: name them as audience, never as clients or experience.
 
 Homepage sections (src/views/HomeView.vue): Hero (fixed intro screen, the only h1) → Introduction → Capabilities (four areas; 01 Engineering & Architecture is primary; `emerging` items are labeled) → Selected Work → Approach (principles + ways to work together) → About (founder + testimonials) → Contact.
 
