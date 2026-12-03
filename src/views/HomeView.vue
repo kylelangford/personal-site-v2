@@ -96,8 +96,9 @@ function updateGauge(sectionElements) {
   const n = sectionElements.length
   if (n < 2) return
   const mid = window.scrollY + window.innerHeight / 2
-  // The intro is a fixed layer, so pin its "top" to the start of the document
-  const tops = sectionElements.map((el, i) => (i === 0 ? 0 : el.getBoundingClientRect().top + window.scrollY))
+  // The intro is a fixed layer. Pin its "top" to where the mid-viewport line sits at
+  // scroll 0, so the needle rests on the first tick at the top of the page.
+  const tops = sectionElements.map((el, i) => (i === 0 ? window.innerHeight / 2 : el.getBoundingClientRect().top + window.scrollY))
   let idx = 0
   for (let i = 0; i < n; i++) if (mid >= tops[i]) idx = i
   if (idx >= n - 1) {
