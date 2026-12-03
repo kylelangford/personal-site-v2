@@ -4,7 +4,7 @@
 
 ## About
 
-Precision Frontend is the independent, founder-led practice of Kyle Langford, a frontend architect and technical lead based in Boston with more than 15 years of experience on enterprise CMS platforms. Clients work directly with the founder from scoping through delivery.
+Precision Frontend is the independent, founder-led practice of Kyle Langford, a frontend architect and technical lead based in Boston with more than 15 years of experience on enterprise CMS platforms and a background in UX and experience design. Clients work directly with the founder from scoping through delivery.
 
 ## Who it's for
 
@@ -19,7 +19,7 @@ Drupal 11/12, PHP / Symfony, WordPress / Gutenberg / ACF, Adobe AEM, Shopify / L
 
 ## Services
 
-1. Enterprise CMS Modernization (core): upgrades and migrations to Drupal 11/12 (including Drupal 7 and other end-of-life platforms), design systems and component libraries, performance and accessibility, multi-site and white-label architectures, headless and composable options, platform audits and modernization plans.
+1. Enterprise CMS Modernization (core): upgrades and migrations to Drupal 11/12 (including Drupal 7 and other end-of-life platforms), experience design, design systems and component libraries, performance and accessibility, multi-site and white-label architectures, headless and composable options, platform audits and modernization plans.
 2. Agency Development Partnerships (core): white-label delivery, technical scoping and estimates, complex builds and integrations, rescue and stabilization of troubled projects, handoff-ready code and documentation.
 
 Also available: custom tools, calculators, and portals; technical advisory and fractional leadership.

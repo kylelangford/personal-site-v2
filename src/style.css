@@ -882,30 +882,38 @@ button:focus-visible {
    INTRO SCREEN
    ======================================== */
 
+/* Hero layout: three bands (top / main / bottom) spread across one viewport,
+   like an interface. Heights use svh so the bands fit the visible area on
+   mobile (browser chrome included); gaps are clamped to the viewport height
+   so short screens tighten up instead of overflowing. */
 .intro-screen {
+    --intro-header-h: 4.75rem; /* sticky site header */
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100vh;
+    height: 100svh;
     display: flex;
-    align-items: center;
+    align-items: stretch;
     justify-content: center;
     background: transparent;
     z-index: 100;
     pointer-events: none;
-    padding-bottom: 15vh; /* Shift content up from true center */
-}
-
-@media (min-width: 768px) {
-    .intro-screen {
-        padding-bottom: 0;
-    }
+    padding-top: var(--intro-header-h);
+    padding-bottom: clamp(0.75rem, 3svh, 2rem);
 }
 
 .intro-content {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: clamp(1rem, 5svh, 3.5rem) 1.25rem 0;
     text-align: center;
-    padding-inline: 1.25rem;
     opacity: 0;
     transform: translateY(30px);
     transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1),
@@ -918,8 +926,68 @@ button:focus-visible {
     pointer-events: auto;
 }
 
+.intro-top,
+.intro-bottom {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.intro-bottom {
+    gap: clamp(0.75rem, 2.5svh, 1.75rem);
+}
+
+.intro-main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(1rem, 3.5svh, 2.75rem);
+}
+
+/* Reset stacked margins inside the bands; spacing comes from flex gaps */
+.intro-content .intro-eyebrow,
+.intro-content .intro-headline,
+.intro-content .intro-subline,
+.intro-content .intro-actions,
+.intro-content .intro-spec,
+.intro-content .intro-scroll-hint {
+    margin-top: 0;
+    margin-bottom: 0;
+}
+
+/* Desktop: hairline rules either side of the top and bottom labels, like
+   instrument-panel captions */
+@media (min-width: 768px) {
+    .intro-eyebrow,
+    .intro-spec {
+        display: flex;
+        align-items: center;
+        gap: 1.25rem;
+        width: min(100%, 56rem);
+    }
+
+    .intro-eyebrow::before,
+    .intro-eyebrow::after {
+        content: '';
+        flex: 1;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18));
+    }
+
+    .intro-eyebrow::after {
+        background: linear-gradient(90deg, rgba(255, 255, 255, 0.18), transparent);
+    }
+
+    .intro-spec {
+        justify-content: center;
+        padding-top: 1.25rem;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+}
+
 .intro-headline {
-    font-size: clamp(var(--text-3xl), 6vw, var(--text-hero)); /* 42px → 68px */
+    font-size: clamp(var(--text-3xl), min(6vw, 8svh), var(--text-hero)); /* 42px → 68px, shrinks on short screens */
     font-weight: 700;
     color: var(--color-offwhite);
     line-height: 1.1;
@@ -1003,7 +1071,6 @@ button:focus-visible {
 }
 
 .intro-scroll-hint {
-    margin-top: 0.5rem;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -1473,9 +1540,11 @@ button:focus-visible {
    MOBILE SCROLL FIXES
    ======================================== */
 
-/* Lock main scroll axis */
+/* Lock main scroll axis. clip (not hidden) so main doesn't become a scroll
+   container, which would break position: sticky inside it. */
 main {
     overflow-x: hidden;
+    overflow-x: clip;
 }
 
 /* Contain horizontal carousels */
@@ -1597,3 +1666,110 @@ main {
     }
 }
 
+
+/* Selected Work backdrop: a pinned, dim car still that steps through four lighting
+   states as each project card passes mid-viewport. Cards go translucent so it reads
+   through them as depth rather than decoration. */
+.work-section {
+    position: relative;
+    isolation: isolate;
+}
+
+.work-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.work-backdrop-frame {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+}
+
+.work-backdrop-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 65% 55%;
+    opacity: 0;
+    transform: scale(1.06);
+    transition: opacity 1.4s ease, transform 6s cubic-bezier(0.22, 1, 0.36, 1), filter 1.4s ease;
+    filter: brightness(1.5) saturate(0.9);
+}
+
+.work-backdrop-image.is-active {
+    opacity: var(--step-opacity, 0.5);
+    transform: scale(1);
+    filter: brightness(1) saturate(0.9);
+}
+
+/* Fade into the neighbouring sections and keep the text column readable */
+.work-backdrop-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+        linear-gradient(180deg, var(--color-ink) 0%, transparent 22%, transparent 78%, var(--color-ink) 100%),
+        linear-gradient(90deg, rgba(0, 0, 0, 0.35) 0%, transparent 55%);
+}
+
+.work-section .card {
+    background: rgba(0, 0, 0, 0.55);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+@media (max-width: 767px) {
+    .work-backdrop-image.is-active { opacity: calc(var(--step-opacity, 0.5) * 0.8); }
+    .work-section .card { background: rgba(0, 0, 0, 0.7); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .work-backdrop-image,
+    .work-backdrop-image.is-active {
+        transform: none;
+        transition: opacity 0.01s;
+    }
+}
+
+/* End frame: black-on-black closing shot above the footer. The tail lights fade up
+   from slightly overexposed when it scrolls into view. */
+.end-frame {
+    position: relative;
+    height: clamp(18rem, 42vw, 40rem);
+    overflow: hidden;
+    background: var(--color-ink);
+}
+
+.end-frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, var(--color-ink) 0%, transparent 45%);
+    pointer-events: none;
+}
+
+.end-frame-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+}
+
+[data-animate="end-reveal"] {
+    opacity: 0;
+    transform: scale(1.05);
+    filter: brightness(1.8);
+    transition: opacity 2.4s ease, transform 4s cubic-bezier(0.22, 1, 0.36, 1), filter 2.4s ease;
+}
+
+[data-animate="end-reveal"].animate-in {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+}

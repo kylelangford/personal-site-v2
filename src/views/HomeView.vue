@@ -27,6 +27,20 @@ const sections = [
 // Portfolio screenshots are hidden until stronger images are ready; flip to true to restore
 const showWorkImages = false
 
+// Selected Work backdrop: three lighting steps (headlights warm up, full flash, tail
+// lights). The step follows whichever card crosses mid-viewport; the last two
+// projects share the closing step.
+// Opacity is per step because the stills range from near-black to full headlight flash.
+const workBackdrops = [
+  { src: '/images/work/bg/step-1.webp', opacity: 0.75 },
+  { src: '/images/work/bg/step-2.webp', opacity: 0.5 },
+  { src: '/images/work/bg/step-3.webp', opacity: 0.7 }
+]
+const workStepForCard = [0, 1, 2, 2]
+const activeWorkStep = ref(0)
+const workListRef = ref(null)
+let workStepObserver = null
+
 // Computed intro opacity based on scroll
 const introOpacity = computed(() => {
   const fadeStart = 0
@@ -212,6 +226,19 @@ onMounted(() => {
     })
   }
 
+  if (workListRef.value) {
+    const workCards = Array.from(workListRef.value.children)
+    workStepObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const card = workCards.indexOf(entry.target)
+          activeWorkStep.value = workStepForCard[card] ?? workBackdrops.length - 1
+        }
+      })
+    }, { rootMargin: '-50% 0px -50% 0px' })
+    workCards.forEach(card => workStepObserver.observe(card))
+  }
+
   window.addEventListener('scroll', handleScroll, { passive: true })
   window.addEventListener('resize', handleScroll, { passive: true })
   handleScroll()
@@ -286,6 +313,10 @@ onUnmounted(() => {
     countPrimeObserver.disconnect()
     countPrimeObserver = null
   }
+  if (workStepObserver) {
+    workStepObserver.disconnect()
+    workStepObserver = null
+  }
   document.body.classList.remove('scrolled-past-intro')
   if (observer) {
     observer.disconnect()
@@ -309,7 +340,7 @@ const offerings = [
     showPlatforms: true,
     items: [
       'Upgrades and migrations to Drupal 11/12, including Drupal 7 and other end-of-life platforms',
-      'Design systems and component libraries',
+      'Experience design, design systems, and component libraries',
       'Performance and accessibility',
       'Multi-site and white-label architectures',
       'Headless and composable options',
@@ -423,7 +454,7 @@ const projects = [
 // Approach principles
 const principles = [
   { step: '01', title: 'Understand the system first', description: 'Every engagement starts with how things work today: the platform, the content, the team, and the constraints, before anything is proposed.' },
-  { step: '02', title: 'Design and engineering together', description: 'Design intent and technical reality are handled in the same conversation, so decisions hold up when the work is built.' },
+  { step: '02', title: 'Design and engineering together', description: 'Experience design and technical reality are handled in the same conversation, so the taste in the design survives the build.' },
   { step: '03', title: 'Built to be maintained', description: 'Clear component boundaries, documented decisions, and code the next developer can work in. The work has to outlast the handoff.' },
   { step: '04', title: 'Performance and accessibility by default', description: 'Speed, semantic markup, and accessible interaction are part of the build, not a line item added at the end.' }
 ]
@@ -489,23 +520,34 @@ const testimonials = [
     }"
   >
     <div class="intro-content" :class="{ 'intro-visible': introComplete && !introHidden }">
-      <p class="intro-eyebrow">CMS Modernization · Agency Partnerships</p>
-      <h1 id="hero-heading" class="intro-headline font-display">
-        Websites built like <span class="text-orange">precision machines.</span>
-      </h1>
-      <p class="intro-subline text-slate">
-        Enterprise CMS modernization for established organizations, and senior engineering for the agencies that
-        build for them. Built by the engineer you talk to.
-      </p>
-      <div class="intro-actions">
-        <a href="#contact" class="btn-primary">Discuss a project</a>
-        <a href="#capabilities" class="btn-ghost">See services</a>
+      <!-- Top band -->
+      <div class="intro-top">
+        <p class="intro-eyebrow">CMS Modernization · Agency Partnerships</p>
       </div>
-      <p class="intro-spec">
-        <span>Drupal</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>WordPress</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>Adobe AEM</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>Shopify</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>Design Systems</span>
-      </p>
-      <div class="intro-scroll-hint mt-10" aria-hidden="true">
-        <Icon name="arrow-down" size="20" class="intro-arrow" />
+
+      <!-- Main band -->
+      <div class="intro-main">
+        <h1 id="hero-heading" class="intro-headline font-display">
+          Websites built like <span class="text-orange">precision machines.</span>
+        </h1>
+        <p class="intro-subline text-offwhite">
+          Enterprise CMS modernization for established organizations, and senior engineering for the agencies that
+          build for them. Built with taste, by the engineer you talk to.
+        </p>
+        <div class="intro-actions">
+          <a href="#contact" class="btn-primary">Discuss a project</a>
+          <a href="#capabilities" class="btn-ghost">See services</a>
+        </div>
+      </div>
+
+      <!-- Bottom band -->
+      <div class="intro-bottom">
+        <p class="intro-spec">
+          <span>Drupal</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>WordPress</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>Adobe AEM</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>Shopify</span><span class="intro-spec-dot" aria-hidden="true">·</span><span>Integrations</span>
+        </p>
+        <div class="intro-scroll-hint" aria-hidden="true">
+          <Icon name="arrow-down" size="20" class="intro-arrow" />
+        </div>
       </div>
     </div>
   </section>
@@ -547,7 +589,7 @@ const testimonials = [
           Between design and code, between a CMS and the people who run it, between launch and year three.
         </p>
         <p class="content-spacing text-body lead-content">
-          Precision Frontend works in those seams. I bring design sensibility, engineering depth, and systems thinking to a single point of contact, and build platforms that stay fast, accessible, and maintainable after handoff.
+          Precision Frontend works in those seams. I bring experience design, engineering depth, and systems thinking to a single point of contact, and build platforms that feel considered to use and stay fast, accessible, and maintainable after handoff.
         </p>
       </div>
 
@@ -623,8 +665,24 @@ const testimonials = [
   </section>
 
   <!-- SELECTED WORK -->
-  <section id="work" class="bg-ink" aria-labelledby="work-heading">
-    <div class="container section-padding">
+  <section id="work" class="bg-ink work-section" aria-labelledby="work-heading">
+    <div class="work-backdrop" aria-hidden="true">
+      <div class="work-backdrop-frame">
+        <img
+          v-for="(step, i) in workBackdrops"
+          :key="step.src"
+          :src="step.src"
+          :style="{ '--step-opacity': step.opacity }"
+          alt=""
+          class="work-backdrop-image"
+          :class="{ 'is-active': activeWorkStep === i }"
+          loading="lazy"
+          decoding="async"
+        />
+        <div class="work-backdrop-scrim"></div>
+      </div>
+    </div>
+    <div class="container section-padding relative">
       <div class="max-w-3xl">
         <h2 id="work-heading" class="heading-section" data-animate="fade-up">
           Selected Work
@@ -634,7 +692,7 @@ const testimonials = [
         </p>
       </div>
 
-      <div class="actions-spacing space-y-8 md:space-y-16">
+      <div ref="workListRef" class="actions-spacing space-y-8 md:space-y-16">
         <article
           v-for="(project, index) in projects"
           :key="project.title"
@@ -793,7 +851,7 @@ const testimonials = [
             Precision Frontend is the independent practice of Kyle Langford, a frontend architect and technical lead based in Boston.
           </p>
           <p class="content-spacing text-body" data-animate="fade-up" data-delay="150">
-            I've spent more than fifteen years building on enterprise CMS platforms, mostly Drupal and PHP, along with WordPress, Adobe AEM, and Shopify. That work has covered frontend architecture, component systems, and platform migrations for organizations in healthcare, higher education, energy, and publishing.
+            I've spent more than fifteen years building on enterprise CMS platforms, mostly Drupal and PHP, along with WordPress, Adobe AEM, and Shopify. That work has covered frontend architecture, component systems, and platform migrations for organizations in healthcare, higher education, energy, and publishing. Many of those roles were UX roles, so the details people see and feel get the same attention as the architecture underneath.
           </p>
           <p class="content-spacing text-body" data-animate="fade-up" data-delay="200">
             The practice is deliberately small. You work with me directly, from scoping through delivery: the person who plans the work is the person who builds it.
@@ -940,4 +998,19 @@ const testimonials = [
       </div>
     </div>
   </section>
+
+  <!-- END FRAME: closing shot, tail lights fading out before the footer -->
+  <div class="end-frame" aria-hidden="true">
+    <picture>
+      <source media="(max-width: 767px)" srcset="/images/end-mobile.webp" />
+      <img
+        src="/images/end.webp"
+        alt=""
+        class="end-frame-image"
+        data-animate="end-reveal"
+        loading="lazy"
+        decoding="async"
+      />
+    </picture>
+  </div>
 </template>
