@@ -1,6 +1,9 @@
 <script setup>
 import { onMounted, onUnmounted, ref, reactive, computed } from 'vue'
+import { RouterLink } from 'vue-router'
 import Icon from '../components/Icon.vue'
+import { platforms, servicePath, servicePagesPublished } from '../data/services'
+import { projects, workPath } from '../data/work'
 
 let observer = null
 const scrollY = ref(0)
@@ -329,13 +332,15 @@ onUnmounted(() => {
   }
 })
 
-// Core offerings. Platform list is the source of truth for the stack (keep llms.txt in sync).
-const platforms = ['Drupal 11/12', 'PHP / Symfony', 'WordPress / Gutenberg / ACF', 'Adobe AEM', 'Shopify / Liquid']
+// Core offerings. The platform list lives in src/data/services.ts (source of truth for
+// the stack; keep llms.txt in sync). Each offering links to its service page.
 
 const offerings = [
   {
     number: '01',
     title: 'Enterprise CMS Modernization',
+    slug: 'cms-modernization',
+    linkLabel: 'How a modernization runs',
     summary: 'For platforms that have outgrown their original build: upgraded, rebuilt, or migrated onto foundations that stay fast and maintainable.',
     detail: 'Work typically starts with an assessment of the current platform, then moves through a phased plan: architecture, a component system, content migration, and a launch your team can run without me.',
     showPlatforms: true,
@@ -351,6 +356,8 @@ const offerings = [
   {
     number: '02',
     title: 'Agency Development Partnerships',
+    slug: 'agency-partnerships',
+    linkLabel: 'How agency partnerships work',
     summary: 'Senior CMS and frontend engineering for creative and digital agencies, scoped per project or ongoing.',
     detail: 'Same stack, delivered under your brand or alongside your team. Most of the work below was delivered inside a digital agency, the same way this partnership works: shared timelines, client reviews, and clean handoffs.',
     showPlatforms: false,
@@ -364,7 +371,13 @@ const offerings = [
   }
 ]
 
-const alsoAvailable = ['Custom tools, calculators, and portals', 'Technical advisory and fractional leadership']
+const alsoAvailable = [
+  { label: 'Integrations', slug: 'integrations' },
+  { label: 'Calculators and sales tools', slug: 'calculators' },
+  { label: 'Accessibility and performance', slug: 'accessibility-performance' },
+  { label: 'Maintenance and support', slug: 'maintenance' },
+  { label: 'Technical advisory and fractional leadership' }
+]
 
 // Who it's for. Industries in `experience` are backed by the work below; target
 // industries (insurance/finance, industrial) appear only as audience copy, never as clients.
@@ -380,77 +393,7 @@ const audiences = [
 ]
 const experience = ['Higher education', 'Healthcare & health tech', 'Energy & utilities', 'Publishing']
 
-// Selected work. All of it predates Precision Frontend, so each project states
-// where it was delivered and Kyle's role. Facts match kylelangford.com case studies.
-const projects = [
-  {
-    title: 'Demand Response Earnings Calculator',
-    client: 'Energy company',
-    deliveredAt: 'Delivered at Brunello, Inc.',
-    role: 'UX Development & Data Architecture',
-    tech: 'Vue, Python, Adobe AEM',
-    description: 'A savings calculator that helps commercial customers estimate their earnings from demand response programs across the US and Canada.',
-    challenge: 'About 400,000 ZIP and postal code records stored as individual AEM Content Fragments.',
-    solution: 'A Python pipeline that consolidates the records into roughly 130 JSON shards, loaded on demand and packaged for AEM.',
-    result: 'The deployment package went from several gigabytes to roughly 1.5 MB.',
-    stats: [
-      { value: 400000, label: 'Location records' },
-      { prefix: '~', value: 130, label: 'JSON shards' },
-      { prefix: '~', value: 1.5, decimals: 1, suffix: ' MB', label: 'Deploy package, from several GB' }
-    ],
-    features: ['Multi-step form with validation', 'Location-based program matching', 'Python data pipeline', 'Enterprise CMS integration'],
-    image: '/images/work/demand-response-calculator.webp',
-    imageAlt: 'Demand Response Earnings Calculator: zip code, industry, and load curtailment slider steps'
-  },
-  {
-    title: 'Healthcare Microsite & Theming Platform',
-    client: 'Linkwell Health',
-    deliveredAt: 'Delivered at Brunello, Inc.',
-    role: 'Theme Architecture & UX Development',
-    tech: 'Drupal, React',
-    description: 'A shared Drupal theming layer that runs approximately 10–20 healthcare microsites from a common foundation, with React components for custom projects and integrations with APIs and structured feeds.',
-    stats: [
-      { prefix: '10–', from: 10, value: 20, label: 'Microsites on one theme' }
-    ],
-    features: ['Shared theming layer', 'Multi-site architecture', 'React components', 'API and feed integrations'],
-    quote: {
-      text: 'Kyle was a thoughtful and reliable partner who understood both the technical and operational constraints of enterprise delivery.',
-      attribution: 'Jed H., Engineering Director'
-    }
-  },
-  {
-    title: 'Alumni Magazine Redesign',
-    client: 'Princeton Alumni Weekly',
-    deliveredAt: 'Delivered at Brunello, Inc.',
-    role: 'UX Lead',
-    tech: 'Drupal, component system',
-    description: 'A responsive redesign planned as a component system from the start, then built in Drupal.',
-    result: '41 pages built from approximately 30 core components and about 100 documented variations.',
-    stats: [
-      { value: 41, label: 'Pages' },
-      { prefix: '~', value: 30, label: 'Core components' },
-      { prefix: '~', value: 100, label: 'Documented variations' }
-    ],
-    features: ['Wireframing', 'Responsive design', 'Documented component system', 'Drupal build']
-  },
-  {
-    title: 'Component-Based Email Builder',
-    client: 'Drizly',
-    deliveredAt: 'Freelance, via Raskyl, LLC, with a design partner',
-    role: 'Application Design & Development',
-    tech: 'AngularJS',
-    description: 'A custom application that lets the marketing team assemble email campaigns from pre-approved components, without developer involvement.',
-    challenge: 'Producing high-volume campaigns took developer time on every send.',
-    solution: 'The visual system translated into reusable, production-ready email components inside a custom builder.',
-    result: 'Marketing builds campaigns from roughly a dozen reusable templates and components.',
-    stats: [
-      { prefix: '~', value: 12, label: 'Reusable templates and components' }
-    ],
-    features: ['Drag-and-drop components', 'Real-time preview', 'Production-ready HTML export', 'Litmus testing integration'],
-    image: '/images/work/drizly-email-builder.webp',
-    imageAlt: 'Drizly email builder: project list, live email preview, and block editor fields'
-  }
-]
+// Selected work: projects and case studies live in src/data/work.ts.
 
 // Approach principles
 const principles = [
@@ -462,7 +405,7 @@ const principles = [
 
 // Engagement types (no pricing; commercial terms are still an open decision)
 const engagements = [
-  { title: 'Platform assessment', tag: 'Start here', description: 'A short, fixed-scope review of your current platform: what is working, what is at risk, and a phased modernization plan you can act on with or without me.' },
+  { title: 'Platform assessment', tag: 'Start here', slug: 'platform-assessment', description: 'A short, fixed-scope review of your current platform: what is working, what is at risk, and a phased modernization plan you can act on with or without me.' },
   { title: 'Fixed-scope projects', description: 'An upgrade, migration, component system, or rebuild, scoped up front and delivered end to end.' },
   { title: 'Ongoing capacity', description: 'Senior engineering on a recurring basis, for agencies with a pipeline of client work or teams with a steady backlog.' }
 ]
@@ -636,6 +579,9 @@ const testimonials = [
             <h3 :id="`offer-${offer.number}-heading`" class="heading-card mt-2">{{ offer.title }}</h3>
             <p class="content-spacing-sm text-offwhite">{{ offer.summary }}</p>
             <p class="content-spacing text-body">{{ offer.detail }}</p>
+            <RouterLink v-if="servicePagesPublished" :to="servicePath(offer.slug)" class="service-link content-spacing">
+              {{ offer.linkLabel }}<span aria-hidden="true"> →</span>
+            </RouterLink>
             <div v-if="offer.showPlatforms" class="content-spacing">
               <p class="platform-label">Platforms</p>
               <ul class="platform-tags">
@@ -658,8 +604,12 @@ const testimonials = [
 
       <p class="also-available" data-animate="fade-up" data-delay="150">
         <span class="also-available-label">Also available</span>
-        <template v-for="(item, i) in alsoAvailable" :key="item">
-          <span v-if="i" class="intro-spec-dot" aria-hidden="true">·</span><span>{{ item }}</span>
+        <template v-for="(item, i) in alsoAvailable" :key="item.label">
+          <span v-if="i" class="intro-spec-dot" aria-hidden="true">·</span><RouterLink
+            v-if="servicePagesPublished && item.slug"
+            :to="servicePath(item.slug)"
+            class="also-available-link"
+          >{{ item.label }}</RouterLink><span v-else>{{ item.label }}</span>
         </template>
       </p>
     </div>
@@ -689,7 +639,7 @@ const testimonials = [
           Selected Work
         </h2>
         <p class="content-spacing text-lead" data-animate="fade-up" data-delay="100">
-          Enterprise CMS work across energy, healthcare, higher education, and publishing. Each project notes where it was delivered and my role.
+          Enterprise CMS work across energy, healthcare, higher education, and publishing. Three of the four were delivered inside a digital agency, the same way agency partnerships run. Each project notes where it was delivered and my role.
         </p>
       </div>
 
@@ -697,7 +647,7 @@ const testimonials = [
         <article
           v-for="(project, index) in projects"
           :key="project.title"
-          class="card"
+          class="card work-card"
           data-animate="fade-up"
           :data-delay="100 + (index * 100)"
         >
@@ -719,7 +669,9 @@ const testimonials = [
                 <span class="text-orange font-semibold">{{ project.client }}</span>
                 <span class="text-slate text-sm">{{ project.tech }}</span>
               </div>
-              <h3 class="heading-card mb-2">{{ project.title }}</h3>
+              <h3 class="heading-card mb-2">
+                <RouterLink :to="workPath(project.slug)" class="work-card-link">{{ project.title }}</RouterLink>
+              </h3>
               <p class="text-slate text-sm mb-4">
                 {{ project.deliveredAt }} · Role: {{ project.role }}
               </p>
@@ -776,6 +728,9 @@ const testimonials = [
                   {{ feature }}
                 </li>
               </ul>
+              <p class="work-card-cta" aria-hidden="true">
+                Read the case study <span class="work-card-arrow">→</span>
+              </p>
             </div>
           </div>
         </article>
@@ -834,6 +789,9 @@ const testimonials = [
             <p v-if="item.tag" class="engagement-tag">{{ item.tag }}</p>
             <h4 class="text-orange font-semibold mb-2">{{ item.title }}</h4>
             <p class="text-slate text-sm">{{ item.description }}</p>
+            <RouterLink v-if="servicePagesPublished && item.slug" :to="servicePath(item.slug)" class="service-link mt-4 text-sm">
+              What the assessment covers<span aria-hidden="true"> →</span>
+            </RouterLink>
           </div>
         </div>
       </div>

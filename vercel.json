@@ -2,7 +2,62 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "framework": "vite",
+  "redirects": [
+    {
+      "source": "/services/legacy-cms",
+      "destination": "/services/cms-modernization",
+      "permanent": true
+    },
+    {
+      "source": "/services/redesign",
+      "destination": "/services/cms-modernization",
+      "permanent": true
+    },
+    {
+      "source": "/services/scaling",
+      "destination": "/services/cms-modernization",
+      "permanent": true
+    },
+    {
+      "source": "/services/tech-migration",
+      "destination": "/services/cms-modernization",
+      "permanent": true
+    },
+    {
+      "source": "/services/accessibility",
+      "destination": "/services/accessibility-performance",
+      "permanent": true
+    },
+    {
+      "source": "/services/performance",
+      "destination": "/services/accessibility-performance",
+      "permanent": true
+    },
+    {
+      "source": "/services/broken-links",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/services/local-seo",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/services/conversion",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/services/competitive-analysis",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
   "rewrites": [
-    { "source": "/((?!api/).*)", "destination": "/index.html" }
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
   ]
 }

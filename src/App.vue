@@ -1,6 +1,7 @@
 <script setup>
 import { onMounted, onUnmounted, ref } from 'vue'
 import { RouterView, RouterLink } from 'vue-router'
+import { services, servicePath, servicePagesPublished } from './data/services'
 
 const year = new Date().getFullYear()
 const scrolled = ref(false)
@@ -19,8 +20,8 @@ onUnmounted(() => {
   window.removeEventListener('scroll', handleScroll)
 })
 
-// Primary navigation: homepage sections only. The /services/* routes stay live
-// but unlinked until the service pages are revisited against the new positioning.
+// Primary navigation: homepage sections. Service pages are linked from the homepage
+// Services section and the footer once `servicePagesPublished` is true.
 const navItems = [
   { label: 'Services', href: '/#capabilities' },
   { label: 'Work', href: '/#work' },
@@ -93,6 +94,14 @@ const navItems = [
           </a>
         </div>
       </div>
+      <nav v-if="servicePagesPublished" class="mt-8" aria-label="Services">
+        <p class="platform-label mb-3">Services</p>
+        <ul class="footer-services text-sm">
+          <li v-for="s in services" :key="s.slug">
+            <RouterLink :to="servicePath(s.slug)" class="text-slate hover:text-offwhite transition-colors">{{ s.shortTitle }}</RouterLink>
+          </li>
+        </ul>
+      </nav>
       <div class="mt-6 pt-6 border-t border-orange/10 text-sm text-center">
         <p>&copy; {{ year }} Precision Frontend. All rights reserved.</p>
       </div>

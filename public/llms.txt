@@ -22,16 +22,16 @@ Drupal 11/12, PHP / Symfony, WordPress / Gutenberg / ACF, Adobe AEM, Shopify / L
 1. Enterprise CMS Modernization (core): upgrades and migrations to Drupal 11/12 (including Drupal 7 and other end-of-life platforms), experience design, design systems and component libraries, performance and accessibility, multi-site and white-label architectures, headless and composable options, platform audits and modernization plans.
 2. Agency Development Partnerships (core): white-label delivery, technical scoping and estimates, complex builds and integrations, rescue and stabilization of troubled projects, handoff-ready code and documentation.
 
-Also available: custom tools, calculators, and portals; technical advisory and fractional leadership.
+Also available: integrations (CRM, APIs, data feeds, search, single sign-on); interactive calculators and sales tools; accessibility and performance remediation; website maintenance and support; technical advisory and fractional leadership.
 
 ## Selected work
 
 All selected work predates Precision Frontend and was delivered by the founder at previous firms or as a freelancer.
 
-- Demand Response Earnings Calculator (energy company; delivered at Brunello, Inc.; UX Development & Data Architecture): Vue, Python, Adobe AEM. About 400,000 location records consolidated into roughly 130 JSON shards; deployment package reduced from several gigabytes to roughly 1.5 MB.
-- Healthcare Microsite & Theming Platform (Linkwell Health; delivered at Brunello, Inc.; Theme Architecture & UX Development): shared Drupal theming layer for approximately 10–20 healthcare microsites.
-- Alumni Magazine Redesign (Princeton Alumni Weekly; delivered at Brunello, Inc.; UX Lead): 41 pages built from approximately 30 core components and about 100 documented variations.
-- Component-Based Email Builder (Drizly; freelance via Raskyl, LLC; Application Design & Development): AngularJS campaign builder with roughly a dozen reusable templates and components.
+- Demand Response Earnings Calculator (energy company; delivered at Brunello, Inc.; UX Development & Data Architecture): Vue, Python, Adobe AEM. About 400,000 location records consolidated into roughly 130 JSON shards; deployment package reduced from several gigabytes to roughly 1.5 MB. Case study: https://precisionfrontend.com/work/demand-response-calculator
+- Healthcare Microsite & Theming Platform (Linkwell Health; delivered at Brunello, Inc.; Theme Architecture & UX Development): shared Drupal theming layer for approximately 10–20 healthcare microsites. Case study: https://precisionfrontend.com/work/linkwell-health
+- Alumni Magazine Redesign (Princeton Alumni Weekly; delivered at Brunello, Inc.; UX Lead): 41 pages built from approximately 30 core components and about 100 documented variations. Case study: https://precisionfrontend.com/work/princeton-alumni-weekly
+- Component-Based Email Builder (Drizly; freelance via Raskyl, LLC; Application Design & Development): AngularJS campaign builder with roughly a dozen reusable templates and components. Case study: https://precisionfrontend.com/work/drizly
 
 ## Ways to work together
 

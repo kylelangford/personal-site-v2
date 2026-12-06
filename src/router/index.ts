@@ -1,5 +1,22 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import HomeView from '../views/HomeView.vue'
+import { serviceBySlug } from '../data/services'
+import { projectBySlug } from '../data/work'
+
+// Retired service URLs. Mirrored as permanent redirects in vercel.json for crawlers;
+// these cover in-app navigation and stale client-side links.
+const legacyServiceRedirects: Record<string, string> = {
+  'legacy-cms': '/services/cms-modernization',
+  'redesign': '/services/cms-modernization',
+  'scaling': '/services/cms-modernization',
+  'tech-migration': '/services/cms-modernization',
+  'accessibility': '/services/accessibility-performance',
+  'performance': '/services/accessibility-performance',
+  'broken-links': '/',
+  'local-seo': '/',
+  'conversion': '/',
+  'competitive-analysis': '/'
+}
 
 const routes = [
   {
@@ -7,55 +24,23 @@ const routes = [
     name: 'home',
     component: HomeView
   },
+  ...Object.entries(legacyServiceRedirects).map(([slug, to]) => ({
+    path: `/services/${slug}`,
+    redirect: to
+  })),
   {
-    path: '/services/legacy-cms',
-    name: 'legacy-cms',
-    component: () => import('../views/services/LegacyCms.vue')
+    path: '/services/:slug',
+    name: 'service',
+    component: () => import('../views/ServiceView.vue'),
+    beforeEnter: (to: { params: { slug?: string | string[] } }) =>
+      serviceBySlug(String(to.params.slug)) ? true : { path: '/', hash: '#capabilities' }
   },
   {
-    path: '/services/performance',
-    name: 'performance',
-    component: () => import('../views/services/Performance.vue')
-  },
-  {
-    path: '/services/broken-links',
-    name: 'broken-links',
-    component: () => import('../views/services/BrokenLinks.vue')
-  },
-  {
-    path: '/services/local-seo',
-    name: 'local-seo',
-    component: () => import('../views/services/LocalSeo.vue')
-  },
-  {
-    path: '/services/accessibility',
-    name: 'accessibility',
-    component: () => import('../views/services/Accessibility.vue')
-  },
-  {
-    path: '/services/conversion',
-    name: 'conversion',
-    component: () => import('../views/services/Conversion.vue')
-  },
-  {
-    path: '/services/redesign',
-    name: 'redesign',
-    component: () => import('../views/services/Redesign.vue')
-  },
-  {
-    path: '/services/scaling',
-    name: 'scaling',
-    component: () => import('../views/services/Scaling.vue')
-  },
-  {
-    path: '/services/competitive-analysis',
-    name: 'competitive-analysis',
-    component: () => import('../views/services/CompetitiveAnalysis.vue')
-  },
-  {
-    path: '/services/tech-migration',
-    name: 'tech-migration',
-    component: () => import('../views/services/TechMigration.vue')
+    path: '/work/:slug',
+    name: 'work',
+    component: () => import('../views/WorkView.vue'),
+    beforeEnter: (to: { params: { slug?: string | string[] } }) =>
+      projectBySlug(String(to.params.slug)) ? true : { path: '/', hash: '#work' }
   }
 ]
 
